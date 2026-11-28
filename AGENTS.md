@@ -26,3 +26,5 @@ Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts
 - Default theme (2026-10-12): first-time visitors start in light mode, regardless of system appearance. Persist an explicitly selected light or dark theme; do not automatically follow OS theme changes.
 
 - Approved dark palette correction (2026-10-12): retain `#1A1717`, use neutral off-white type and warm-gray secondary text/dividers. Reserve muted gold for actions and sage for small illustration/chart details. Project artwork should share the hero's soft shaded pencil texture, without bright yellow-green contours. This supersedes the earlier cream/green-tinted neutral tokens.
+
+- Featured course (2026-11-28): the Caretaker course (Express, PostgreSQL, Cedar) is the first section after the hero, as "From the course · Who can open this?". It mirrors the signal section's form. The built course is served from `public/learn/cedar/` (copied by `scripts/sync-course.mjs`); the access lab data comes from the course export via `scripts/build-access-data.mjs`. The course uses a neutral building-maintenance scenario; do not link to a course source repository.

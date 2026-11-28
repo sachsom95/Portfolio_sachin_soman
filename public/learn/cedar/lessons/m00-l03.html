@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0.3 Terminal, folders and environment variables · Caretaker course</title>
+<meta name="description" content="Create the empty project folder, learn the few terminal ideas the course relies on, and see how environment variables reach a Node.js process.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script>try{var t=localStorage.getItem('shc-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="page-lesson" data-rel="../" data-lesson-id="m00-l03">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <button type="button" class="icon-btn nav-toggle" aria-label="Open lesson navigation" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 5h14v1.6H3zm0 4.2h14v1.6H3zm0 4.2h14V15H3z"/></svg></button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">SH</span><span class="brand-text">Caretaker <span class="brand-sub">Express · PostgreSQL · Cedar</span></span></a>
+  <nav class="top-links" aria-label="Site">
+    <a href="../course-map.html">Course map</a>
+    <a href="../explorers/index.html">Explorers</a>
+    <a href="../verification.html">Verification</a>
+    <a href="https://www.sachinsoman.com/">sachinsoman.com</a>
+  </nav>
+  <span class="spacer"></span>
+  <button type="button" class="search-btn" data-open-search aria-label="Search the course (press /)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8.5 3a5.5 5.5 0 0 1 4.38 8.83l3.65 3.64-1.06 1.06-3.64-3.65A5.5 5.5 0 1 1 8.5 3zm0 1.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="icon-btn theme-toggle" aria-label="Change colour theme" title="Theme: system"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 1 0 0 16V2z"/><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+</header>
+<div class="layout has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Lessons">
+  <div class="sidebar-progress"><div class="bar"><span style="width:0%"></span></div><span class="label">0 of 50 lessons complete</span></div>
+  <nav><section class="nav-module open">
+<button type="button" class="nav-module-toggle" aria-expanded="true"><span class="nav-mod-num">0</span><span class="nav-mod-title">Orientation and environment setup</span><span class="nav-mod-progress" data-module="m00"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m00-l01.html" data-lesson-id="m00-l01"><span class="nav-num">0.1</span><span class="nav-title">What we are building</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m00-l02.html" data-lesson-id="m00-l02"><span class="nav-num">0.2</span><span class="nav-title">Install and verify your tools</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m00-l03.html" data-lesson-id="m00-l03" aria-current="page"><span class="nav-num">0.3</span><span class="nav-title">Terminal, folders and environment variables</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">1</span><span class="nav-mod-title">Our first Express application</span><span class="nav-mod-progress" data-module="m01"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m01-l01.html" data-lesson-id="m01-l01"><span class="nav-num">1.1</span><span class="nav-title">npm init and a first Express server</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m01-l02.html" data-lesson-id="m01-l02"><span class="nav-num">1.2</span><span class="nav-title">Routes, requests and responses</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m01-l03.html" data-lesson-id="m01-l03"><span class="nav-num">1.3</span><span class="nav-title">Middleware, JSON bodies and errors</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m01-l04.html" data-lesson-id="m01-l04"><span class="nav-num">1.4</span><span class="nav-title">HTML pages with EJS</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m01-l05.html" data-lesson-id="m01-l05"><span class="nav-num">1.5</span><span class="nav-title">First tests, and the limits of memory</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">2</span><span class="nav-mod-title">Persistence and the relational data model</span><span class="nav-mod-progress" data-module="m02"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m02-l01.html" data-lesson-id="m02-l01"><span class="nav-num">2.1</span><span class="nav-title">PostgreSQL with Docker Compose</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m02-l02.html" data-lesson-id="m02-l02"><span class="nav-num">2.2</span><span class="nav-title">Tables, keys and constraints</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m02-l03.html" data-lesson-id="m02-l03"><span class="nav-num">2.3</span><span class="nav-title">Migrations you can run twice</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m02-l04.html" data-lesson-id="m02-l04"><span class="nav-num">2.4</span><span class="nav-title">Seed data and reading it with SQL</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m02-l05.html" data-lesson-id="m02-l05"><span class="nav-num">2.5</span><span class="nav-title">Connect Express to PostgreSQL</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m02-l06.html" data-lesson-id="m02-l06"><span class="nav-num">2.6</span><span class="nav-title">Safe writes and a test database</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">3</span><span class="nav-mod-title">Build real CRUD features</span><span class="nav-mod-progress" data-module="m03"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m03-l01.html" data-lesson-id="m03-l01"><span class="nav-num">3.1</span><span class="nav-title">Routers, and organisations you can create and edit</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m03-l02.html" data-lesson-id="m03-l02"><span class="nav-num">3.2</span><span class="nav-title">Buildings, unique names and safe deletes</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m03-l03.html" data-lesson-id="m03-l03"><span class="nav-num">3.3</span><span class="nav-title">Edit, move and delete issues</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m03-l04.html" data-lesson-id="m03-l04"><span class="nav-num">3.4</span><span class="nav-title">Paging, sorting and filtering</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m03-l05.html" data-lesson-id="m03-l05"><span class="nav-num">3.5</span><span class="nav-title">Inspections, a state machine and transactions</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m03-l06.html" data-lesson-id="m03-l06"><span class="nav-num">3.6</span><span class="nav-title">A dashboard, and the CRUD app as a whole</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">4</span><span class="nav-mod-title">Authentication and user management</span><span class="nav-mod-progress" data-module="m04"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m04-l01.html" data-lesson-id="m04-l01"><span class="nav-num">4.1</span><span class="nav-title">Users and password hashing</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m04-l02.html" data-lesson-id="m04-l02"><span class="nav-num">4.2</span><span class="nav-title">Registration, login and sessions</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m04-l03.html" data-lesson-id="m04-l03"><span class="nav-num">4.3</span><span class="nav-title">Require login, and keep sessions safe</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m04-l04.html" data-lesson-id="m04-l04"><span class="nav-num">4.4</span><span class="nav-title">CSRF tokens, login throttling, and &quot;logged in&quot; is not &quot;allowed&quot;</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">5</span><span class="nav-mod-title">Authorization before Cedar</span><span class="nav-mod-progress" data-module="m05"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m05-l01.html" data-lesson-id="m05-l01"><span class="nav-num">5.1</span><span class="nav-title">Memberships, building roles and the access matrix</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m05-l02.html" data-lesson-id="m05-l02"><span class="nav-num">5.2</span><span class="nav-title">Authorizing issues in plain JavaScript</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m05-l03.html" data-lesson-id="m05-l03"><span class="nav-num">5.3</span><span class="nav-title">Lists and tenant isolation</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m05-l04.html" data-lesson-id="m05-l04"><span class="nav-num">5.4</span><span class="nav-title">Buildings, organisations and inspections</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m05-l05.html" data-lesson-id="m05-l05"><span class="nav-num">5.5</span><span class="nav-title">Role explosion and the access matrix as a test</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">6</span><span class="nav-mod-title">Introduce Cedar</span><span class="nav-mod-progress" data-module="m06"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m06-l01.html" data-lesson-id="m06-l01"><span class="nav-num">6.1</span><span class="nav-title">The first Cedar decision</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m06-l02.html" data-lesson-id="m06-l02"><span class="nav-num">6.2</span><span class="nav-title">A schema, and policies that are checked before they run</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m06-l03.html" data-lesson-id="m06-l03"><span class="nav-num">6.3</span><span class="nav-title">From database rows to Cedar entities</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m06-l04.html" data-lesson-id="m06-l04"><span class="nav-num">6.4</span><span class="nav-title">Cedar behind can(): the first route</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m06-l05.html" data-lesson-id="m06-l05"><span class="nav-num">6.5</span><span class="nav-title">Every route on Cedar</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m06-l06.html" data-lesson-id="m06-l06"><span class="nav-num">6.6</span><span class="nav-title">Forbid, precedence, errors and failures</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">7</span><span class="nav-mod-title">RBAC, ABAC, scoped roles and policy management</span><span class="nav-mod-progress" data-module="m07"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m07-l01.html" data-lesson-id="m07-l01"><span class="nav-num">7.1</span><span class="nav-title">Facts, parents and action groups</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m07-l02.html" data-lesson-id="m07-l02"><span class="nav-num">7.2</span><span class="nav-title">Policy templates, compared</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m07-l03.html" data-lesson-id="m07-l03"><span class="nav-num">7.3</span><span class="nav-title">Members and controlled onboarding</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m07-l04.html" data-lesson-id="m07-l04"><span class="nav-num">7.4</span><span class="nav-title">Grant and revoke building roles</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">8</span><span class="nav-mod-title">Lists, writes and multi-tenant isolation</span><span class="nav-mod-progress" data-module="m08"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m08-l01.html" data-lesson-id="m08-l01"><span class="nav-num">8.1</span><span class="nav-title">Lists and policies, kept aligned</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m08-l02.html" data-lesson-id="m08-l02"><span class="nav-num">8.2</span><span class="nav-title">Creates and moves</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m08-l03.html" data-lesson-id="m08-l03"><span class="nav-num">8.3</span><span class="nav-title">An isolation test suite</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">9</span><span class="nav-mod-title">Trust boundaries and architecture</span><span class="nav-mod-progress" data-module="m09"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m09-l01.html" data-lesson-id="m09-l01"><span class="nav-num">9.1</span><span class="nav-title">Forged input, and what Cedar cannot know</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m09-l02.html" data-lesson-id="m09-l02"><span class="nav-num">9.2</span><span class="nav-title">PDP, PIP, PEP and PAP, and a separate decision service</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m09-l03.html" data-lesson-id="m09-l03"><span class="nav-num">9.3</span><span class="nav-title">Defence in depth, stale data and races</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">10</span><span class="nav-mod-title">Complete, test and operate the application</span><span class="nav-mod-progress" data-module="m10"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m10-l01.html" data-lesson-id="m10-l01"><span class="nav-num">10.1</span><span class="nav-title">Hardening, logging and configuration</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m10-l02.html" data-lesson-id="m10-l02"><span class="nav-num">10.2</span><span class="nav-title">The whole application, as six users</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m10-l03.html" data-lesson-id="m10-l03"><span class="nav-num">10.3</span><span class="nav-title">From a clean checkout, and what production needs</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m10-l04.html" data-lesson-id="m10-l04"><span class="nav-num">10.4</span><span class="nav-title">Recap, and your capstone feature</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m10-l05.html" data-lesson-id="m10-l05"><span class="nav-num">10.5</span><span class="nav-title">Capstone solution: work orders</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section></nav>
+</aside>
+<main id="main" tabindex="-1"><article class="lesson">
+<p class="eyebrow">Module 0 · Orientation and environment setup</p>
+<h1><span class="lesson-num">0.3</span> Terminal, folders and environment variables</h1>
+<p class="lede">Create the empty project folder, learn the few terminal ideas the course relies on, and see how environment variables reach a Node.js process.</p>
+<div class="lesson-meta">
+<span class="meta-item" title="Estimated from the amount of reading, code and commands">≈ 20 min</span>
+<span class="meta-item">8 steps</span>
+<span class="meta-item">0 lines of code</span>
+<span class="meta-item ok" title="Every step in this lesson was replayed from an empty folder and its output recorded">Replay verified</span>
+<button type="button" class="meta-item mark-complete" data-mark-complete aria-pressed="false">Mark complete</button>
+</div>
+<h2 id="starting-point"><a class="anchor" href="#starting-point" aria-hidden="true" tabindex="-1">#</a>Starting point</h2>
+<p>Your tools work (lesson 0.2). You do not have a project folder yet.</p>
+<h2 id="outcome"><a class="anchor" href="#outcome" aria-hidden="true" tabindex="-1">#</a>Outcome</h2>
+<p>You will have an empty, Git-tracked folder called <code>caretaker</code>, and you will understand:</p>
+<ul>
+<li>the <strong>working directory</strong>, and why &quot;run this from the project folder&quot; matters;</li>
+<li><strong>environment variables</strong>, and how a Node.js process reads them through <code>process.env</code>;</li>
+<li>why secrets go into environment variables and not into code.</li>
+</ul>
+<div class="code-block kind-plain"><div class="code-head"><span class="lang">Text</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy" aria-label="Copy to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy</span></button><template class="copy-src">~/code/
+└── caretaker/        ← empty, with a .git folder
+</template></div><pre class="code"><code><span class="ln"><span class="sign" aria-hidden="true"></span><span class="src">~/code/</span></span><span class="ln"><span class="sign" aria-hidden="true"></span><span class="src">└── caretaker/        ← empty, with a .git folder</span></span></code></pre></div><h2 id="the-problem"><a class="anchor" href="#the-problem" aria-hidden="true" tabindex="-1">#</a>The problem</h2>
+<p>Two facts trip people up in every Node.js project:</p>
+<ol>
+<li>Commands such as <code>npm install</code> act on the <strong>current folder</strong>. Run them one folder too high and you create a stray <code>package.json</code> in your home directory.</li>
+<li>Configuration such as the database password must reach the program without being written into the source code. Environment variables are the standard way to do that, and Node.js reads them in a specific way.</li>
+</ol>
+<h2 id="build-it"><a class="anchor" href="#build-it" aria-hidden="true" tabindex="-1">#</a>Build it</h2>
+<h3 id="step-1-make-a-home-for-your-code"><a class="anchor" href="#step-1-make-a-home-for-your-code" aria-hidden="true" tabindex="-1">#</a>1. Make a home for your code</h3>
+<p>Pick one place for course code. We use <code>~/code</code>. <code>~</code> means your home folder (<code>/Users/&lt;you&gt;</code> on macOS).</p>
+<div class="terminal kind-plain">
+<div class="term-head"><span class="badge">Example command</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy command" aria-label="Copy command to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy command</span></button><template class="copy-src">mkdir -p ~/code
+cd ~/code</template></div>
+<pre class="term"><code><span class="cmd"><span class="prompt" aria-hidden="true">$ </span>mkdir -p ~/code</span>
+<span class="cmd"><span class="prompt" aria-hidden="true">$ </span>cd ~/code</span></code></pre>
+</div><ul>
+<li><code>mkdir -p</code> creates the folder and does nothing if it already exists.</li>
+<li><code>cd</code> changes the working directory of your terminal.</li>
+</ul>
+<h3 id="step-2-create-the-project-folder"><a class="anchor" href="#step-2-create-the-project-folder" aria-hidden="true" tabindex="-1">#</a>2. Create the project folder</h3>
+<p>From <code>~/code</code>, create the folder for Caretaker:</p>
+<div class="terminal kind-run">
+<div class="term-head"><span class="badge">Run</span><span class="cwd">caretaker/</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy command" aria-label="Copy command to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy command</span></button><template class="copy-src">mkdir caretaker</template></div>
+<pre class="term"><code><span class="cmd"><span class="prompt" aria-hidden="true">$ </span>mkdir caretaker</span></code></pre>
+</div><p>Now move into it. <strong>From this point on, every command in the course runs from inside <code>caretaker</code></strong> unless a lesson says otherwise.</p>
+<div class="terminal kind-plain">
+<div class="term-head"><span class="badge">Example command</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy command" aria-label="Copy command to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy command</span></button><template class="copy-src">cd caretaker</template></div>
+<pre class="term"><code><span class="cmd"><span class="prompt" aria-hidden="true">$ </span>cd caretaker</span></code></pre>
+</div><p>Check where you are with <code>pwd</code> (&quot;print working directory&quot;):</p>
+<div class="terminal kind-check">
+<div class="term-head"><span class="badge">Run and compare</span><span class="cwd">caretaker/</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy command" aria-label="Copy command to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy command</span></button><template class="copy-src">pwd</template></div>
+<pre class="term"><code><span class="cmd"><span class="prompt" aria-hidden="true">$ </span>pwd</span>
+<span class="out">/Users/you/code/caretaker</span></code></pre>
+</div><h3 id="step-3-start-a-git-repository"><a class="anchor" href="#step-3-start-a-git-repository" aria-hidden="true" tabindex="-1">#</a>3. Start a Git repository</h3>
+<div class="terminal kind-check">
+<div class="term-head"><span class="badge">Run and compare</span><span class="cwd">caretaker/</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy command" aria-label="Copy command to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy command</span></button><template class="copy-src">git init</template></div>
+<pre class="term"><code><span class="cmd"><span class="prompt" aria-hidden="true">$ </span>git init</span>
+<span class="out">Initialized empty Git repository in /Users/you/code/caretaker/.git/</span></code></pre>
+</div><p>Git created a hidden <code>.git</code> folder. That folder <em>is</em> the repository: it stores every commit. <code>ls -a</code> shows hidden files:</p>
+<div class="terminal kind-check">
+<div class="term-head"><span class="badge">Run and compare</span><span class="cwd">caretaker/</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy command" aria-label="Copy command to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy command</span></button><template class="copy-src">ls -a</template></div>
+<pre class="term"><code><span class="cmd"><span class="prompt" aria-hidden="true">$ </span>ls -a</span>
+<span class="out">.
+..
+.git</span></code></pre>
+</div><p><code>.</code> is the current folder and <code>..</code> is its parent. We commit at the end of most lessons, so you can always compare or go back.</p>
+<h3 id="step-4-environment-variables"><a class="anchor" href="#step-4-environment-variables" aria-hidden="true" tabindex="-1">#</a>4. Environment variables</h3>
+<p>Every process gets a set of key/value strings from the process that started it. Your terminal has many already:</p>
+<div class="terminal kind-check">
+<div class="term-head"><span class="badge">Run and compare</span><span class="cwd">caretaker/</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy command" aria-label="Copy command to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy command</span></button><template class="copy-src">echo &quot;$HOME&quot;</template></div>
+<pre class="term"><code><span class="cmd"><span class="prompt" aria-hidden="true">$ </span>echo &quot;$HOME&quot;</span>
+<span class="out">/Users/you</span></code></pre>
+</div><p>You can set a variable for <strong>one command</strong> by writing it before the command. Node.js exposes environment variables in the object <code>process.env</code>:</p>
+<div class="terminal kind-check">
+<div class="term-head"><span class="badge">Run and compare</span><span class="cwd">caretaker/</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy command" aria-label="Copy command to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy command</span></button><template class="copy-src">GREETING=&quot;Hello from the environment&quot; node -e 'console.log(process.env.GREETING)'</template></div>
+<pre class="term"><code><span class="cmd"><span class="prompt" aria-hidden="true">$ </span>GREETING=&quot;Hello from the environment&quot; node -e 'console.log(process.env.GREETING)'</span>
+<span class="out">Hello from the environment</span></code></pre>
+</div><p><code>node -e</code> runs the JavaScript in quotes. The variable existed only for that one <code>node</code> process. Run the same command without the prefix:</p>
+<div class="terminal kind-check">
+<div class="term-head"><span class="badge">Run and compare</span><span class="cwd">caretaker/</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy command" aria-label="Copy command to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy command</span></button><template class="copy-src">node -e 'console.log(process.env.GREETING)'</template></div>
+<pre class="term"><code><span class="cmd"><span class="prompt" aria-hidden="true">$ </span>node -e 'console.log(process.env.GREETING)'</span>
+<span class="out">undefined</span></code></pre>
+</div><p>Two rules follow, and we rely on both later:</p>
+<ul>
+<li>Values in <code>process.env</code> are <strong>always strings</strong> (or <code>undefined</code>). <code>PORT=3000</code> gives you <code>&quot;3000&quot;</code>, not the number <code>3000</code>.</li>
+<li>A missing variable is <code>undefined</code>, not an error. If our app needs a value, our code must check for it and stop with a clear message.</li>
+</ul>
+<h3 id="step-5-why-configuration-goes-into-the-environment"><a class="anchor" href="#step-5-why-configuration-goes-into-the-environment" aria-hidden="true" tabindex="-1">#</a>5. Why configuration goes into the environment</h3>
+<p>In Module 2 our app needs a database URL that contains a password. In Module 4 it needs a session secret. We will keep them in a file named <code>.env</code>, load that file with Node's <code>--env-file</code> option, and tell Git to ignore <code>.env</code>. The code then reads <code>process.env.DATABASE_URL</code> and never contains the secret itself. A teammate, a test run and a production server can each supply different values without changing code.</p>
+<h2 id="run-and-inspect"><a class="anchor" href="#run-and-inspect" aria-hidden="true" tabindex="-1">#</a>Run and inspect</h2>
+<p>Confirm that the folder is empty apart from <code>.git</code>, and that Git agrees:</p>
+<div class="terminal kind-check">
+<div class="term-head"><span class="badge">Run and compare</span><span class="cwd">caretaker/</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy command" aria-label="Copy command to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy command</span></button><template class="copy-src">git status</template></div>
+<pre class="term"><code><span class="cmd"><span class="prompt" aria-hidden="true">$ </span>git status</span>
+<span class="out">On branch main
+
+No commits yet
+
+nothing to commit (create/copy files and use &quot;git add&quot; to track)</span></code></pre>
+</div><h2 id="experiment"><a class="anchor" href="#experiment" aria-hidden="true" tabindex="-1">#</a>Experiment</h2>
+<p>Predict the output before you run it:</p>
+<div class="terminal kind-plain">
+<div class="term-head"><span class="badge">Example command</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy command" aria-label="Copy command to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy command</span></button><template class="copy-src">PORT=3000 node -e 'console.log(typeof process.env.PORT, process.env.PORT + 1)'</template></div>
+<pre class="term"><code><span class="cmd"><span class="prompt" aria-hidden="true">$ </span>PORT=3000 node -e 'console.log(typeof process.env.PORT, process.env.PORT + 1)'</span></code></pre>
+</div><details class="disclose disclose-reveal"><summary><span class="disclose-kind">Reveal</span> Answer</summary><div class="disclose-body">
+<p>It prints <code>string 30001</code>. The value is the string <code>&quot;3000&quot;</code>, and <code>+ 1</code> joins strings. Our configuration code in Module 2 converts numeric settings with <code>Number(...)</code> for exactly this reason.</p>
+</div></details>
+<h2 id="checkpoint"><a class="anchor" href="#checkpoint" aria-hidden="true" tabindex="-1">#</a>Checkpoint</h2>
+<ul>
+<li><code>pwd</code> prints a path that ends in <code>/caretaker</code>.</li>
+<li><code>git status</code> says &quot;No commits yet&quot;.</li>
+<li>You can explain why <code>process.env.PORT + 1</code> is not <code>3001</code>.</li>
+</ul>
+<details class="disclose disclose-debug"><summary><span class="disclose-kind">Symptom</span> <code>fatal: not a git repository</code> later in the course</summary><div class="disclose-body">
+<p>You ran a Git command outside the project folder. Run <code>pwd</code>, then <code>cd ~/code/caretaker</code>.</p>
+</div></details>
+<details class="disclose disclose-debug"><summary><span class="disclose-kind">Symptom</span> You created <code>package.json</code> in the wrong folder</summary><div class="disclose-body">
+<p>If you run <code>npm init</code> from <code>~/code</code> by mistake, delete the stray <code>~/code/package.json</code> and run the command again from inside <code>caretaker</code>.</p>
+</div></details>
+<h2 id="recap-and-next-step"><a class="anchor" href="#recap-and-next-step" aria-hidden="true" tabindex="-1">#</a>Recap and next step</h2>
+<p>You have an empty Git repository in <code>~/code/caretaker</code>, and you know that commands act on the working directory and that environment variables arrive in <code>process.env</code> as strings.</p>
+<p>In the next module we turn this folder into a Node.js project and start an Express server.</p>
+
+<section class="lesson-end">
+
+<button type="button" class="btn btn-primary mark-complete" data-mark-complete aria-pressed="false">Mark lesson 0.3 complete</button>
+</section>
+<nav class="prev-next" aria-label="Lesson"><a class="pn prev" href="m00-l02.html" rel="prev"><span class="pn-dir">← Previous</span><span class="pn-title">0.2 Install and verify your tools</span></a><a class="pn next" href="m01-l01.html" rel="next"><span class="pn-dir">Next →</span><span class="pn-title">1.1 npm init and a first Express server</span></a></nav>
+</article></main>
+<aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ol><li><a href="#starting-point">Starting point</a></li><li><a href="#outcome">Outcome</a></li><li><a href="#the-problem">The problem</a></li><li><a href="#build-it">Build it</a></li><li><a href="#run-and-inspect">Run and inspect</a></li><li><a href="#experiment">Experiment</a></li><li><a href="#checkpoint">Checkpoint</a></li><li><a href="#recap-and-next-step">Recap and next step</a></li></ol></aside>
+</div>
+<div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search the course" hidden>
+  <div class="search-panel">
+    <div class="search-input-row"><input type="search" placeholder="Search lessons, code and concepts" aria-label="Search" autocomplete="off"><button type="button" class="icon-btn" data-close-search aria-label="Close search">✕</button></div>
+    <ol class="search-results" role="listbox"></ol>
+    <div class="search-foot"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>Enter</kbd> open <kbd>Esc</kbd> close</div>
+  </div>
+</div>
+<div class="kbd-help" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" hidden>
+  <div class="kbd-panel"><h2>Keyboard shortcuts</h2><dl>
+  <dt><kbd>/</kbd></dt><dd>Search</dd><dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Previous / next lesson</dd><dt><kbd>m</kbd></dt><dd>Mark lesson complete</dd><dt><kbd>t</kbd></dt><dd>Change theme</dd><dt><kbd>?</kbd></dt><dd>This help</dd><dt><kbd>Esc</kbd></dt><dd>Close dialogs</dd></dl>
+  <button type="button" class="btn" data-close-help>Close</button></div>
+</div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/site.js" defer></script>
+
+</body>
+</html>
