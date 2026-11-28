@@ -1,0 +1,353 @@
+{
+ "title": "GET /issues/101 as Alice",
+ "recordedFrom": "reference/caretaker, final lesson, seeded scenario",
+ "steps": [
+  {
+   "id": "request",
+   "layer": "browser",
+   "label": "Browser sends the request",
+   "trusted": false,
+   "summary": "The browser sends the path and the session cookie it received at login. Everything here is chosen by the client.",
+   "data": {
+    "method": "GET",
+    "path": "/issues/101",
+    "headers": {
+     "Cookie": "caretaker.sid=s%3AJ15G…"
+    }
+   }
+  },
+  {
+   "id": "signature",
+   "layer": "express",
+   "label": "Cookie signature checked",
+   "trusted": true,
+   "summary": "express-session splits the cookie into session id and HMAC signature, and recomputes the HMAC with SESSION_SECRET. A changed cookie is ignored.",
+   "data": {
+    "cookieName": "caretaker.sid",
+    "sessionId": "J15GsG6zmutszvXPgXxOsU…",
+    "signatureValid": true
+   }
+  },
+  {
+   "id": "session",
+   "layer": "session",
+   "label": "Session row loaded",
+   "trusted": true,
+   "summary": "The session id finds one row in the session table. The only fact about the user is userId, written by the server after a correct password.",
+   "data": {
+    "table": "session",
+    "sid": "J15GsG6zmutszvXPgXxOsU…",
+    "sess": {
+     "userId": 1,
+     "csrfToken": "(present)"
+    },
+    "expire": "2026-11-28T17:24:11.000Z"
+   }
+  },
+  {
+   "id": "user-row",
+   "layer": "database",
+   "label": "User loaded",
+   "trusted": true,
+   "summary": "loadUser loads the user by id. The password hash is never selected.",
+   "data": {
+    "query": "SELECT id, email, name, created_at FROM users WHERE id = $1",
+    "params": [
+     1
+    ],
+    "row": {
+     "id": 1,
+     "email": "alice@example.test",
+     "name": "Alice Byrne"
+    }
+   }
+  },
+  {
+   "id": "access-rows",
+   "layer": "database",
+   "label": "Memberships and active roles loaded",
+   "trusted": true,
+   "summary": "loadAccess reads memberships and the ACTIVE building role assignments (revoked_at IS NULL), on every request.",
+   "data": {
+    "memberships": [
+     {
+      "organisation_id": 1,
+      "organisation_name": "Liffey Estates",
+      "role": "member"
+     }
+    ],
+    "assignments": [
+     {
+      "building_id": 10,
+      "building_name": "Dublin Offices",
+      "organisation_id": 1,
+      "role": "building_admin"
+     },
+     {
+      "building_id": 20,
+      "building_name": "Cork Apartments",
+      "organisation_id": 1,
+      "role": "viewer"
+     }
+    ]
+   }
+  },
+  {
+   "id": "url-id",
+   "layer": "express",
+   "label": "URL id parsed",
+   "trusted": false,
+   "summary": "The route parameter \"101\" is a string from the URL. parseId accepts only a positive integer; it is only a key to look up.",
+   "data": {
+    "req.params.id": "101",
+    "parsed": 101
+   }
+  },
+  {
+   "id": "issue-row",
+   "layer": "database",
+   "label": "Issue loaded",
+   "trusted": true,
+   "summary": "findIssue joins buildings, so the row carries building_id and organisation_id from the database, not from the request.",
+   "data": {
+    "id": 101,
+    "building_id": 10,
+    "organisation_id": 1,
+    "reported_by": 1,
+    "status": "open",
+    "priority": "high"
+   }
+  },
+  {
+   "id": "mapper",
+   "layer": "mapper",
+   "label": "Entities built",
+   "trusted": true,
+   "summary": "The entity mapper turns the rows into Cedar entities: role sets for the user; building, status and reporter for the issue; parent links issue → building → organisation.",
+   "data": [
+    {
+     "uid": {
+      "type": "Caretaker::User",
+      "id": "1"
+     },
+     "attrs": {
+      "viewerBuildings": [
+       {
+        "type": "Caretaker::Building",
+        "id": "20"
+       }
+      ],
+      "reporterBuildings": [],
+      "inspectorBuildings": [],
+      "adminBuildings": [
+       {
+        "type": "Caretaker::Building",
+        "id": "10"
+       }
+      ],
+      "memberOrganisations": [
+       {
+        "type": "Caretaker::Organisation",
+        "id": "1"
+       }
+      ],
+      "adminOrganisations": []
+     },
+     "parents": []
+    },
+    {
+     "uid": {
+      "type": "Caretaker::Issue",
+      "id": "101"
+     },
+     "attrs": {
+      "building": {
+       "type": "Caretaker::Building",
+       "id": "10"
+      },
+      "status": "open",
+      "priority": "high",
+      "reportedBy": {
+       "type": "Caretaker::User",
+       "id": "1"
+      }
+     },
+     "parents": [
+      {
+       "type": "Caretaker::Building",
+       "id": "10"
+      }
+     ]
+    },
+    {
+     "uid": {
+      "type": "Caretaker::Building",
+      "id": "10"
+     },
+     "attrs": {
+      "organisation": {
+       "type": "Caretaker::Organisation",
+       "id": "1"
+      }
+     },
+     "parents": [
+      {
+       "type": "Caretaker::Organisation",
+       "id": "1"
+      }
+     ]
+    },
+    {
+     "uid": {
+      "type": "Caretaker::Organisation",
+      "id": "1"
+     },
+     "attrs": {},
+     "parents": []
+    }
+   ]
+  },
+  {
+   "id": "cedar-call",
+   "layer": "cedar",
+   "label": "Authorization request",
+   "trusted": true,
+   "summary": "The request Cedar evaluates. The app passes it with pre-parsed schema and policies (statefulIsAuthorized); this explorer re-evaluates it live with the same schema and policies.",
+   "data": {
+    "principal": {
+     "type": "Caretaker::User",
+     "id": "1"
+    },
+    "action": {
+     "type": "Caretaker::Action",
+     "id": "ViewIssue"
+    },
+    "resource": {
+     "type": "Caretaker::Issue",
+     "id": "101"
+    },
+    "context": {},
+    "entities": [
+     {
+      "uid": {
+       "type": "Caretaker::User",
+       "id": "1"
+      },
+      "attrs": {
+       "viewerBuildings": [
+        {
+         "type": "Caretaker::Building",
+         "id": "20"
+        }
+       ],
+       "reporterBuildings": [],
+       "inspectorBuildings": [],
+       "adminBuildings": [
+        {
+         "type": "Caretaker::Building",
+         "id": "10"
+        }
+       ],
+       "memberOrganisations": [
+        {
+         "type": "Caretaker::Organisation",
+         "id": "1"
+        }
+       ],
+       "adminOrganisations": []
+      },
+      "parents": []
+     },
+     {
+      "uid": {
+       "type": "Caretaker::Issue",
+       "id": "101"
+      },
+      "attrs": {
+       "building": {
+        "type": "Caretaker::Building",
+        "id": "10"
+       },
+       "status": "open",
+       "priority": "high",
+       "reportedBy": {
+        "type": "Caretaker::User",
+        "id": "1"
+       }
+      },
+      "parents": [
+       {
+        "type": "Caretaker::Building",
+        "id": "10"
+       }
+      ]
+     },
+     {
+      "uid": {
+       "type": "Caretaker::Building",
+       "id": "10"
+      },
+      "attrs": {
+       "organisation": {
+        "type": "Caretaker::Organisation",
+        "id": "1"
+       }
+      },
+      "parents": [
+       {
+        "type": "Caretaker::Organisation",
+        "id": "1"
+       }
+      ]
+     },
+     {
+      "uid": {
+       "type": "Caretaker::Organisation",
+       "id": "1"
+      },
+      "attrs": {},
+      "parents": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "cedar-response",
+   "layer": "cedar",
+   "label": "Cedar decides",
+   "trusted": true,
+   "summary": "building-read matched because Issue::\"101\" is in Building::\"10\", which is in Alice's adminBuildings. No forbid matched.",
+   "data": {
+    "decision": "allow",
+    "reason": [
+     "building-read"
+    ],
+    "errors": []
+   }
+  },
+  {
+   "id": "route",
+   "layer": "route",
+   "label": "Route enforces",
+   "trusted": true,
+   "summary": "can() returned true, so loadIssue returned the issue and the route rendered the page. The template then asked UpdateIssue and DeleteIssue to choose buttons.",
+   "data": {
+    "can(user, \"ViewIssue\", issue)": true,
+    "renders": "issues/show"
+   }
+  },
+  {
+   "id": "response",
+   "layer": "response",
+   "label": "HTTP response",
+   "trusted": true,
+   "summary": "The response, with security headers and a request id.",
+   "data": {
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "x-request-id": "ff5b486d",
+    "h1": "Lift stuck between floors 2 and 3"
+   }
+  }
+ ]
+}

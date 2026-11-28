@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRightIcon, ArrowUpRightIcon, FileTextIcon, MoonIcon, SunIcon } from '@phosphor-icons/react';
 import { projects, notes, pages, articlePath } from './content/site';
 import { SignalLab } from './components/SignalLab';
+import { AccessTeaser } from './components/AccessTeaser';
 import { ArticleContent } from './components/ArticleContent';
 import { Artwork, ThemeContext } from './components/Artwork';
 
@@ -31,7 +32,7 @@ export function App({ path = '/' }) {
     <div className="site-frame">
       <header className="site-header">
         <a className="wordmark" href="/" aria-label="Sachin Soman, home">Sachin Soman<span className="wordmark-dot">.</span></a>
-        <nav aria-label="Main navigation"><a href="/#work">Work</a><a href="/#labs">Labs</a><a href="/#products">Products</a><a href="/#writing">Writing</a><a href="/about/">About</a></nav>
+        <nav aria-label="Main navigation"><a href="/#course">Course</a><a href="/#work">Work</a><a href="/#labs">Labs</a><a href="/#products">Products</a><a href="/#writing">Writing</a><a href="/about/">About</a></nav>
         <button className="icon-button theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>{theme === 'light' ? <MoonIcon size={21} weight="light" /> : <SunIcon size={21} weight="light" />}</button>
       </header>
       <main id="main">
@@ -39,6 +40,10 @@ export function App({ path = '/' }) {
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-copy"><p className="eyebrow">Engineer & builder</p><h1 id="hero-title">Useful things.<br />Curious questions.</h1><p className="hero-description">I build software and explore how things work.</p><p className="hero-role">Founding engineer at <a href="https://www.protex.ai/" target="_blank" rel="noreferrer">Protex AI</a> · Dublin</p><a className="text-link" href="/about/">A little about me <ArrowRightIcon size={20} weight="light" /></a></div>
           <Artwork className="hero-art sketch" src="/art/hero.webp" alt="A pencil sketch of a code cube, a pencil, and a question: always figuring something out." width="1200" height="900" fetchPriority="high" />
+        </section>
+        <section id="course" className="lab-section course-section ruled-section" aria-labelledby="course-title">
+          <p className="section-label">From the course</p><h2 id="course-title">Who can open this?</h2>
+          <div className="lab-body"><div className="lab-copy"><p className="lab-description">Six people. Six requests.<br />One set of rules.</p><p className="lab-invitation">Change one fact. See who gets in.</p><a className="text-link" href="/learn/cedar/">Start the course <ArrowRightIcon size={20} weight="light" /></a><p className="course-meta">A free, follow-along course. Build a multi-tenant app from an empty folder, then hand every permission to the Cedar policy engine. 50 lessons.</p></div><AccessTeaser /></div>
         </section>
         <section id="work" className="work-section ruled-section" aria-labelledby="work-title">
           <h2 id="work-title" className="section-label">Selected work</h2><p className="work-intro">A couple of personal projects. Built to explore an idea.</p>
@@ -54,8 +59,8 @@ export function App({ path = '/' }) {
         </section>
         <section id="products" className="products-section ruled-section" aria-labelledby="products-title">
           <Artwork className="products-art sketch" src="/art/books.webp" alt="Pencil drawings of a practical guide and a stack of templates." width="1000" height="700" loading="lazy" />
-          <div className="products-copy"><h2 id="products-title">Things to take with you</h2><p className="product-subtitle">Interactive engineering notes</p><p className="product-description">Small, practical guides for curious builders.<br /><span>Something I’m working towards.</span></p></div>
-          <a className="text-link product-cta" href="/products/engineering-notes/">Preview a lesson <ArrowRightIcon size={20} weight="light" /></a>
+          <div className="products-copy"><h2 id="products-title">Things to take with you</h2><p className="product-subtitle">Interactive engineering notes</p><p className="product-description">Small, practical guides for curious builders.<br /><span>The first full course is ready to follow.</span></p></div>
+          <a className="text-link product-cta" href="/products/engineering-notes/">See the guides <ArrowRightIcon size={20} weight="light" /></a>
         </section>
         <section id="writing" className="writing-section ruled-section" aria-labelledby="writing-title"><h2 id="writing-title" className="section-label">Notes from the workbench</h2><div className="notes-grid">{notes.map(note => <a className="note" key={note.id} href={note.url || articlePath(note.id)} target={note.url ? '_blank' : undefined} rel={note.url ? 'noreferrer' : undefined}><FileTextIcon className="note-icon" size={35} weight="thin" /><span><span className="note-title">{note.title}<ArrowRightIcon size={20} weight="light" /></span><span className="note-description">{note.description}</span></span></a>)}</div></section>
       </>}

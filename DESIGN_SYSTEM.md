@@ -13,10 +13,11 @@ A personal portfolio with room to grow into a lab and a shelf of useful products
 ## Hierarchy
 
 1. Name, identity, and a plain statement of what Sachin does.
-2. Selected work: two strong project stories, with custom illustrations.
-3. One experiment you can actually change and understand.
-4. A restrained product preview. Clearly identify work in progress.
-5. A few useful notes and contact links.
+2. The featured course, "Who can open this?": the same shape as the signal section (question, two short lines, one control, a live result), with real Cedar decisions computed at build time. The full lab at `/labs/access/` runs the engine; the homepage never loads it.
+3. Selected work: two strong project stories, with custom illustrations.
+4. One experiment you can actually change and understand.
+5. A restrained product preview. Clearly identify work in progress.
+6. A few useful notes and contact links.
 
 A new section should help someone understand the work, try an idea, or take away something useful. Do not add a block just to fill the page.
 

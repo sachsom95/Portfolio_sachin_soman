@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6.3 From database rows to Cedar entities · Caretaker course</title>
+<meta name="description" content="Build Cedar entities from the rows the app already loads, assemble a complete authorization call, trace one request with real values, and prove the Cedar answer matches the JavaScript rules for every user and issue.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script>try{var t=localStorage.getItem('shc-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="page-lesson" data-rel="../" data-lesson-id="m06-l03">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <button type="button" class="icon-btn nav-toggle" aria-label="Open lesson navigation" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 5h14v1.6H3zm0 4.2h14v1.6H3zm0 4.2h14V15H3z"/></svg></button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">SH</span><span class="brand-text">Caretaker <span class="brand-sub">Express · PostgreSQL · Cedar</span></span></a>
+  <nav class="top-links" aria-label="Site">
+    <a href="../course-map.html">Course map</a>
+    <a href="../explorers/index.html">Explorers</a>
+    <a href="../verification.html">Verification</a>
+    <a href="https://www.sachinsoman.com/">sachinsoman.com</a>
+  </nav>
+  <span class="spacer"></span>
+  <button type="button" class="search-btn" data-open-search aria-label="Search the course (press /)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8.5 3a5.5 5.5 0 0 1 4.38 8.83l3.65 3.64-1.06 1.06-3.64-3.65A5.5 5.5 0 1 1 8.5 3zm0 1.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="icon-btn theme-toggle" aria-label="Change colour theme" title="Theme: system"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 1 0 0 16V2z"/><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+</header>
+<div class="layout has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Lessons">
+  <div class="sidebar-progress"><div class="bar"><span style="width:0%"></span></div><span class="label">0 of 50 lessons complete</span></div>
+  <nav><section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">0</span><span class="nav-mod-title">Orientation and environment setup</span><span class="nav-mod-progress" data-module="m00"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m00-l01.html" data-lesson-id="m00-l01"><span class="nav-num">0.1</span><span class="nav-title">What we are building</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m00-l02.html" data-lesson-id="m00-l02"><span class="nav-num">0.2</span><span class="nav-title">Install and verify your tools</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m00-l03.html" data-lesson-id="m00-l03"><span class="nav-num">0.3</span><span class="nav-title">Terminal, folders and environment variables</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">1</span><span class="nav-mod-title">Our first Express application</span><span class="nav-mod-progress" data-module="m01"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m01-l01.html" data-lesson-id="m01-l01"><span class="nav-num">1.1</span><span class="nav-title">npm init and a first Express server</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m01-l02.html" data-lesson-id="m01-l02"><span class="nav-num">1.2</span><span class="nav-title">Routes, requests and responses</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m01-l03.html" data-lesson-id="m01-l03"><span class="nav-num">1.3</span><span class="nav-title">Middleware, JSON bodies and errors</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m01-l04.html" data-lesson-id="m01-l04"><span class="nav-num">1.4</span><span class="nav-title">HTML pages with EJS</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m01-l05.html" data-lesson-id="m01-l05"><span class="nav-num">1.5</span><span class="nav-title">First tests, and the limits of memory</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">2</span><span class="nav-mod-title">Persistence and the relational data model</span><span class="nav-mod-progress" data-module="m02"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m02-l01.html" data-lesson-id="m02-l01"><span class="nav-num">2.1</span><span class="nav-title">PostgreSQL with Docker Compose</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m02-l02.html" data-lesson-id="m02-l02"><span class="nav-num">2.2</span><span class="nav-title">Tables, keys and constraints</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m02-l03.html" data-lesson-id="m02-l03"><span class="nav-num">2.3</span><span class="nav-title">Migrations you can run twice</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m02-l04.html" data-lesson-id="m02-l04"><span class="nav-num">2.4</span><span class="nav-title">Seed data and reading it with SQL</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m02-l05.html" data-lesson-id="m02-l05"><span class="nav-num">2.5</span><span class="nav-title">Connect Express to PostgreSQL</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m02-l06.html" data-lesson-id="m02-l06"><span class="nav-num">2.6</span><span class="nav-title">Safe writes and a test database</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">3</span><span class="nav-mod-title">Build real CRUD features</span><span class="nav-mod-progress" data-module="m03"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m03-l01.html" data-lesson-id="m03-l01"><span class="nav-num">3.1</span><span class="nav-title">Routers, and organisations you can create and edit</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m03-l02.html" data-lesson-id="m03-l02"><span class="nav-num">3.2</span><span class="nav-title">Buildings, unique names and safe deletes</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m03-l03.html" data-lesson-id="m03-l03"><span class="nav-num">3.3</span><span class="nav-title">Edit, move and delete issues</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m03-l04.html" data-lesson-id="m03-l04"><span class="nav-num">3.4</span><span class="nav-title">Paging, sorting and filtering</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m03-l05.html" data-lesson-id="m03-l05"><span class="nav-num">3.5</span><span class="nav-title">Inspections, a state machine and transactions</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m03-l06.html" data-lesson-id="m03-l06"><span class="nav-num">3.6</span><span class="nav-title">A dashboard, and the CRUD app as a whole</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">4</span><span class="nav-mod-title">Authentication and user management</span><span class="nav-mod-progress" data-module="m04"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m04-l01.html" data-lesson-id="m04-l01"><span class="nav-num">4.1</span><span class="nav-title">Users and password hashing</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m04-l02.html" data-lesson-id="m04-l02"><span class="nav-num">4.2</span><span class="nav-title">Registration, login and sessions</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m04-l03.html" data-lesson-id="m04-l03"><span class="nav-num">4.3</span><span class="nav-title">Require login, and keep sessions safe</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m04-l04.html" data-lesson-id="m04-l04"><span class="nav-num">4.4</span><span class="nav-title">CSRF tokens, login throttling, and &quot;logged in&quot; is not &quot;allowed&quot;</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">5</span><span class="nav-mod-title">Authorization before Cedar</span><span class="nav-mod-progress" data-module="m05"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m05-l01.html" data-lesson-id="m05-l01"><span class="nav-num">5.1</span><span class="nav-title">Memberships, building roles and the access matrix</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m05-l02.html" data-lesson-id="m05-l02"><span class="nav-num">5.2</span><span class="nav-title">Authorizing issues in plain JavaScript</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m05-l03.html" data-lesson-id="m05-l03"><span class="nav-num">5.3</span><span class="nav-title">Lists and tenant isolation</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m05-l04.html" data-lesson-id="m05-l04"><span class="nav-num">5.4</span><span class="nav-title">Buildings, organisations and inspections</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m05-l05.html" data-lesson-id="m05-l05"><span class="nav-num">5.5</span><span class="nav-title">Role explosion and the access matrix as a test</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module open">
+<button type="button" class="nav-module-toggle" aria-expanded="true"><span class="nav-mod-num">6</span><span class="nav-mod-title">Introduce Cedar</span><span class="nav-mod-progress" data-module="m06"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m06-l01.html" data-lesson-id="m06-l01"><span class="nav-num">6.1</span><span class="nav-title">The first Cedar decision</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m06-l02.html" data-lesson-id="m06-l02"><span class="nav-num">6.2</span><span class="nav-title">A schema, and policies that are checked before they run</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m06-l03.html" data-lesson-id="m06-l03" aria-current="page"><span class="nav-num">6.3</span><span class="nav-title">From database rows to Cedar entities</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m06-l04.html" data-lesson-id="m06-l04"><span class="nav-num">6.4</span><span class="nav-title">Cedar behind can(): the first route</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m06-l05.html" data-lesson-id="m06-l05"><span class="nav-num">6.5</span><span class="nav-title">Every route on Cedar</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m06-l06.html" data-lesson-id="m06-l06"><span class="nav-num">6.6</span><span class="nav-title">Forbid, precedence, errors and failures</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">7</span><span class="nav-mod-title">RBAC, ABAC, scoped roles and policy management</span><span class="nav-mod-progress" data-module="m07"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m07-l01.html" data-lesson-id="m07-l01"><span class="nav-num">7.1</span><span class="nav-title">Facts, parents and action groups</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m07-l02.html" data-lesson-id="m07-l02"><span class="nav-num">7.2</span><span class="nav-title">Policy templates, compared</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m07-l03.html" data-lesson-id="m07-l03"><span class="nav-num">7.3</span><span class="nav-title">Members and controlled onboarding</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m07-l04.html" data-lesson-id="m07-l04"><span class="nav-num">7.4</span><span class="nav-title">Grant and revoke building roles</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">8</span><span class="nav-mod-title">Lists, writes and multi-tenant isolation</span><span class="nav-mod-progress" data-module="m08"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m08-l01.html" data-lesson-id="m08-l01"><span class="nav-num">8.1</span><span class="nav-title">Lists and policies, kept aligned</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m08-l02.html" data-lesson-id="m08-l02"><span class="nav-num">8.2</span><span class="nav-title">Creates and moves</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m08-l03.html" data-lesson-id="m08-l03"><span class="nav-num">8.3</span><span class="nav-title">An isolation test suite</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">9</span><span class="nav-mod-title">Trust boundaries and architecture</span><span class="nav-mod-progress" data-module="m09"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m09-l01.html" data-lesson-id="m09-l01"><span class="nav-num">9.1</span><span class="nav-title">Forged input, and what Cedar cannot know</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m09-l02.html" data-lesson-id="m09-l02"><span class="nav-num">9.2</span><span class="nav-title">PDP, PIP, PEP and PAP, and a separate decision service</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m09-l03.html" data-lesson-id="m09-l03"><span class="nav-num">9.3</span><span class="nav-title">Defence in depth, stale data and races</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section>
+<section class="nav-module">
+<button type="button" class="nav-module-toggle" aria-expanded="false"><span class="nav-mod-num">10</span><span class="nav-mod-title">Complete, test and operate the application</span><span class="nav-mod-progress" data-module="m10"></span></button>
+<ol class="nav-lessons"><li><a href="../lessons/m10-l01.html" data-lesson-id="m10-l01"><span class="nav-num">10.1</span><span class="nav-title">Hardening, logging and configuration</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m10-l02.html" data-lesson-id="m10-l02"><span class="nav-num">10.2</span><span class="nav-title">The whole application, as six users</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m10-l03.html" data-lesson-id="m10-l03"><span class="nav-num">10.3</span><span class="nav-title">From a clean checkout, and what production needs</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m10-l04.html" data-lesson-id="m10-l04"><span class="nav-num">10.4</span><span class="nav-title">Recap, and your capstone feature</span><span class="nav-check" aria-hidden="true"></span></a></li><li><a href="../lessons/m10-l05.html" data-lesson-id="m10-l05"><span class="nav-num">10.5</span><span class="nav-title">Capstone solution: work orders</span><span class="nav-check" aria-hidden="true"></span></a></li></ol>
+</section></nav>
+</aside>
+<main id="main" tabindex="-1"><article class="lesson">
+<p class="eyebrow">Module 6 · Introduce Cedar</p>
+<h1><span class="lesson-num">6.3</span> From database rows to Cedar entities</h1>
+<p class="lede">Build Cedar entities from the rows the app already loads, assemble a complete authorization call, trace one request with real values, and prove the Cedar answer matches the JavaScript rules for every user and issue.</p>
+<div class="lesson-meta">
+<span class="meta-item" title="Estimated from the amount of reading, code and commands">≈ 45 min</span>
+<span class="meta-item">12 steps</span>
+<span class="meta-item">157 lines of code</span>
+<span class="meta-item ok" title="Every step in this lesson was replayed from an empty folder and its output recorded">Replay verified</span>
+<button type="button" class="meta-item mark-complete" data-mark-complete aria-pressed="false">Mark complete</button>
+</div>
+<h2 id="starting-point"><a class="anchor" href="#starting-point" aria-hidden="true" tabindex="-1">#</a>Starting point</h2>
+<p>The policy store (schema plus <code>view-issue.cedar</code>) validates. The app still decides with <code>can()</code> in JavaScript. Cedar has only ever seen hand-typed entities.</p>
+<h2 id="outcome"><a class="anchor" href="#outcome" aria-hidden="true" tabindex="-1">#</a>Outcome</h2>
+<div class="code-block kind-plain"><div class="code-head"><span class="lang">Text</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy" aria-label="Copy to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy</span></button><template class="copy-src">src/authz/entities.js        (new: the entity mapper)
+src/authz/request.js         (new: builds a complete isAuthorized call)
+src/models/access.js         (+ the buildings a user administers through an organisation)
+scripts/authz-explain.js     (new: npm run authz:explain -- alice ViewIssue 101)
+test/cedar-parity.test.js    (new: Cedar and can() agree on ViewIssue for every user and issue)
+</template></div><pre class="code"><code><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src">src/authz/entities.js        (new: the entity mapper)</span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src">src/authz/request.js         (new: builds a complete isAuthorized call)</span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src">src/models/access.js         (+ the buildings a user administers through an organisation)</span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src">scripts/authz-explain.js     (new: npm run authz:explain -- alice ViewIssue 101)</span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src">test/cedar-parity.test.js    (new: Cedar and can() agree on ViewIssue for every user and issue)</span></span></code></pre></div><p>You can show, for any user and issue, every value that goes into Cedar and where it came from.</p>
+<h2 id="the-problem"><a class="anchor" href="#the-problem" aria-hidden="true" tabindex="-1">#</a>The problem</h2>
+<p>Cedar needs the principal and the resource as entities with attributes. Where does <code>principal.issueViewerBuildings</code> come from? Not from the request: the browser sends only a session cookie and an issue ID. It must be computed on the server from rows we trust. That code, the <strong>entity mapper</strong>, is the most security-sensitive code in this module: if it builds a wrong attribute, Cedar will faithfully compute a wrong answer.</p>
+<p>There is one gap in our data. Carol has no building assignments; her access to buildings 10 and 20 comes from <code>org_admin</code> on organisation 1. To list her viewable buildings, we must know <strong>which buildings belong to the organisations she administers</strong>. <code>req.user.access</code> does not contain that yet.</p>
+<h2 id="build-it"><a class="anchor" href="#build-it" aria-hidden="true" tabindex="-1">#</a>Build it</h2>
+<h3 id="step-1-load-the-buildings-a-user-administers-through-an-organisation"><a class="anchor" href="#step-1-load-the-buildings-a-user-administers-through-an-organisation" aria-hidden="true" tabindex="-1">#</a>1. Load the buildings a user administers through an organisation</h3>
+<p>Add a third query to <code>loadAccess</code> in <code>src/models/access.js</code>:</p>
+<div class="code-block kind-edit">
+<div class="code-head"><span class="badge badge-edit">Edit</span><span class="path">src/models/access.js</span><span class="lang">JavaScript</span></div>
+<div class="code-note">Remove the lines marked <span class="del-sample">−</span> and add the lines marked <span class="add-sample">+</span>. Unmarked lines stay as they are; they show you where the change goes.</div>
+<div class="hunk"><div class="hunk-label">Change 1 of 2</div><pre class="code diff"><code><span class="ln del"><span class="sign" aria-hidden="true">−</span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> [</span><span style="color:#005CC5;--shiki-dark:#79B8FF">memberships</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">assignments</span><span style="color:#24292E;--shiki-dark:#E1E4E8">] </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">Promise</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">all</span><span style="color:#24292E;--shiki-dark:#E1E4E8">([</span></span></span><span class="ln add"><span class="sign" aria-hidden="true">+</span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> [</span><span style="color:#005CC5;--shiki-dark:#79B8FF">memberships</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">assignments</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">orgAdminBuildings</span><span style="color:#24292E;--shiki-dark:#E1E4E8">] </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">Promise</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">all</span><span style="color:#24292E;--shiki-dark:#E1E4E8">([</span></span></span></code></pre>
+<div class="hunk-actions"><button type="button" class="copy-btn" data-label="Copy new code" aria-label="Copy new code to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy new code</span></button><template class="copy-src">  const [memberships, assignments, orgAdminBuildings] = await Promise.all([</template></div></div><div class="hunk"><div class="hunk-label">Change 2 of 2</div><pre class="code diff"><code><span class="ln"><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">       </span><span style="color:#005CC5;--shiki-dark:#79B8FF">WHERE</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> a.user_id </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> $1 </span><span style="color:#005CC5;--shiki-dark:#79B8FF">AND</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> a.revoked_at </span><span style="color:#005CC5;--shiki-dark:#79B8FF">IS</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">NULL</span></span></span><span class="ln"><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">       </span><span style="color:#005CC5;--shiki-dark:#79B8FF">ORDER</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">BY</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> s.id, a.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">role</span><span style="color:#032F62;--shiki-dark:#9ECBFF">`,</span></span></span><span class="ln"><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">      [userId],</span></span></span><span class="ln"><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">    ),</span></span></span><span class="ln add"><span class="sign" aria-hidden="true">+</span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">    query(</span></span></span><span class="ln add"><span class="sign" aria-hidden="true">+</span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">      `</span><span style="color:#005CC5;--shiki-dark:#79B8FF">SELECT</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> s.id </span><span style="color:#005CC5;--shiki-dark:#79B8FF">AS</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> building_id, s.organisation_id</span></span></span><span class="ln add"><span class="sign" aria-hidden="true">+</span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">       </span><span style="color:#005CC5;--shiki-dark:#79B8FF">FROM</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> buildings s</span></span></span><span class="ln add"><span class="sign" aria-hidden="true">+</span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">       </span><span style="color:#005CC5;--shiki-dark:#79B8FF">JOIN</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> memberships m </span><span style="color:#005CC5;--shiki-dark:#79B8FF">ON</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> m.organisation_id </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> s.organisation_id</span></span></span><span class="ln add"><span class="sign" aria-hidden="true">+</span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">       </span><span style="color:#005CC5;--shiki-dark:#79B8FF">WHERE</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> m.user_id </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> $1 </span><span style="color:#005CC5;--shiki-dark:#79B8FF">AND</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> m.role </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'org_admin'</span></span></span><span class="ln add"><span class="sign" aria-hidden="true">+</span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">       </span><span style="color:#005CC5;--shiki-dark:#79B8FF">ORDER</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">BY</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> s.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">id</span><span style="color:#032F62;--shiki-dark:#9ECBFF">`,</span></span></span><span class="ln add"><span class="sign" aria-hidden="true">+</span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">      [userId],</span></span></span><span class="ln add"><span class="sign" aria-hidden="true">+</span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">    ),</span></span></span><span class="ln"><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">  ]);</span></span></span><span class="ln del"><span class="sign" aria-hidden="true">−</span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">  return { memberships: memberships.rows, assignments: assignments.rows };</span></span></span><span class="ln add"><span class="sign" aria-hidden="true">+</span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">  return { memberships: memberships.rows, assignments: assignments.rows, orgAdminBuildings: orgAdminBuildings.rows };</span></span></span></code></pre>
+<div class="hunk-actions"><button type="button" class="copy-btn" data-label="Copy new code" aria-label="Copy new code to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy new code</span></button><template class="copy-src">       WHERE a.user_id = $1 AND a.revoked_at IS NULL
+       ORDER BY s.id, a.role`,
+      [userId],
+    ),
+    query(
+      `SELECT s.id AS building_id, s.organisation_id
+       FROM buildings s
+       JOIN memberships m ON m.organisation_id = s.organisation_id
+       WHERE m.user_id = $1 AND m.role = 'org_admin'
+       ORDER BY s.id`,
+      [userId],
+    ),
+  ]);
+  return { memberships: memberships.rows, assignments: assignments.rows, orgAdminBuildings: orgAdminBuildings.rows };</template></div></div><details class="full-file"><summary>Show the whole <code>src/models/access.js</code> after this change</summary><pre class="code"><code><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { query } </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'../db.js'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"> </span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#6A737D;--shiki-dark:#6A737D">// The current user's ACTIVE memberships and building role assignments.</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">export</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">async</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">function</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">loadAccess</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#E36209;--shiki-dark:#FFAB70">userId</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span></span><span class="ln hl"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> [</span><span style="color:#005CC5;--shiki-dark:#79B8FF">memberships</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">assignments</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">orgAdminBuildings</span><span style="color:#24292E;--shiki-dark:#E1E4E8">] </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">Promise</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">all</span><span style="color:#24292E;--shiki-dark:#E1E4E8">([</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    </span><span style="color:#6F42C1;--shiki-dark:#B392F0">query</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">      </span><span style="color:#032F62;--shiki-dark:#9ECBFF">`SELECT m.organisation_id, o.name AS organisation_name, m.role</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">       FROM memberships m</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">       JOIN organisations o ON o.id = m.organisation_id</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">       WHERE m.user_id = $1</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">       ORDER BY o.name`</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">      [userId],</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    ),</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    </span><span style="color:#6F42C1;--shiki-dark:#B392F0">query</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">      </span><span style="color:#032F62;--shiki-dark:#9ECBFF">`SELECT a.building_id, s.name AS building_name, s.organisation_id, a.role</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">       FROM building_role_assignments a</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">       JOIN buildings s ON s.id = a.building_id</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">       WHERE a.user_id = $1 AND a.revoked_at IS NULL</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">       ORDER BY s.id, a.role`</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">      [userId],</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    ),</span></span></span><span class="ln hl"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    </span><span style="color:#6F42C1;--shiki-dark:#B392F0">query</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span></span></span><span class="ln hl"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">      </span><span style="color:#032F62;--shiki-dark:#9ECBFF">`SELECT s.id AS building_id, s.organisation_id</span></span></span><span class="ln hl"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">       FROM buildings s</span></span></span><span class="ln hl"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">       JOIN memberships m ON m.organisation_id = s.organisation_id</span></span></span><span class="ln hl"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">       WHERE m.user_id = $1 AND m.role = 'org_admin'</span></span></span><span class="ln hl"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#032F62;--shiki-dark:#9ECBFF">       ORDER BY s.id`</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span></span><span class="ln hl"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">      [userId],</span></span></span><span class="ln hl"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    ),</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  ]);</span></span></span><span class="ln hl"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { memberships: memberships.rows, assignments: assignments.rows, orgAdminBuildings: orgAdminBuildings.rows };</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></span></code></pre><button type="button" class="copy-btn" data-label="Copy whole file" aria-label="Copy whole file to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy whole file</span></button><template class="copy-src">import { query } from '../db.js';
+
+// The current user's ACTIVE memberships and building role assignments.
+export async function loadAccess(userId) {
+  const [memberships, assignments, orgAdminBuildings] = await Promise.all([
+    query(
+      `SELECT m.organisation_id, o.name AS organisation_name, m.role
+       FROM memberships m
+       JOIN organisations o ON o.id = m.organisation_id
+       WHERE m.user_id = $1
+       ORDER BY o.name`,
+      [userId],
+    ),
+    query(
+      `SELECT a.building_id, s.name AS building_name, s.organisation_id, a.role
+       FROM building_role_assignments a
+       JOIN buildings s ON s.id = a.building_id
+       WHERE a.user_id = $1 AND a.revoked_at IS NULL
+       ORDER BY s.id, a.role`,
+      [userId],
+    ),
+    query(
+      `SELECT s.id AS building_id, s.organisation_id
+       FROM buildings s
+       JOIN memberships m ON m.organisation_id = s.organisation_id
+       WHERE m.user_id = $1 AND m.role = 'org_admin'
+       ORDER BY s.id`,
+      [userId],
+    ),
+  ]);
+  return { memberships: memberships.rows, assignments: assignments.rows, orgAdminBuildings: orgAdminBuildings.rows };
+}
+</template></details></div><h3 id="step-2-the-entity-mapper"><a class="anchor" href="#step-2-the-entity-mapper" aria-hidden="true" tabindex="-1">#</a>2. The entity mapper</h3>
+<p>Create <code>src/authz/entities.js</code>:</p>
+<div class="code-block kind-file">
+<div class="code-head"><span class="badge badge-new">Create file</span><span class="path">src/authz/entities.js</span><span class="lang">JavaScript</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy file" aria-label="Copy file to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy file</span></button><template class="copy-src">// The entity mapper: turns rows the application already loaded into Cedar entities.
+// Every value comes from the database (through loadAccess and the models) or from
+// the session (the user id). Nothing comes from the HTTP request.
+
+const NAMESPACE = 'Caretaker';
+
+export function ref(type, id) {
+  return { type: `${NAMESPACE}::${type}`, id: String(id) };
+}
+
+// Version 1: one derived attribute. A building's issues are viewable if the user
+// holds any active role at the building, or is org_admin of the building's organisation.
+export function userEntity(user) {
+  const viewable = new Set([
+    ...user.access.assignments.map((a) =&gt; a.building_id),
+    ...user.access.orgAdminBuildings.map((s) =&gt; s.building_id),
+  ]);
+  return {
+    uid: ref('User', user.id),
+    attrs: {
+      issueViewerBuildings: [...viewable].sort((a, b) =&gt; a - b).map((id) =&gt; ref('Building', id)),
+    },
+    parents: [],
+  };
+}
+
+export function organisationEntity(organisationId) {
+  return { uid: ref('Organisation', organisationId), attrs: {}, parents: [] };
+}
+
+export function buildingEntity({ id, organisation_id }) {
+  return {
+    uid: ref('Building', id),
+    attrs: { organisation: ref('Organisation', organisation_id) },
+    parents: [ref('Organisation', organisation_id)],
+  };
+}
+
+export function issueEntity(issue) {
+  const attrs = {
+    building: ref('Building', issue.building_id),
+    status: issue.status,
+    priority: issue.priority,
+  };
+  if (issue.reported_by !== null) {
+    attrs.reportedBy = ref('User', issue.reported_by);
+  }
+  return { uid: ref('Issue', issue.id), attrs, parents: [ref('Building', issue.building_id)] };
+}
+</template></div>
+<pre class="code"><code><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#6A737D;--shiki-dark:#6A737D">// The entity mapper: turns rows the application already loaded into Cedar entities.</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#6A737D;--shiki-dark:#6A737D">// Every value comes from the database (through loadAccess and the models) or from</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#6A737D;--shiki-dark:#6A737D">// the session (the user id). Nothing comes from the HTTP request.</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"> </span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">NAMESPACE</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'Caretaker'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"> </span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">export</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">function</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">ref</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#E36209;--shiki-dark:#FFAB70">type</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">id</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { type: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">`${</span><span style="color:#005CC5;--shiki-dark:#79B8FF">NAMESPACE</span><span style="color:#032F62;--shiki-dark:#9ECBFF">}::${</span><span style="color:#24292E;--shiki-dark:#E1E4E8">type</span><span style="color:#032F62;--shiki-dark:#9ECBFF">}`</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, id: </span><span style="color:#6F42C1;--shiki-dark:#B392F0">String</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(id) };</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"> </span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#6A737D;--shiki-dark:#6A737D">// Version 1: one derived attribute. A building's issues are viewable if the user</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#6A737D;--shiki-dark:#6A737D">// holds any active role at the building, or is org_admin of the building's organisation.</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">export</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">function</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">userEntity</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#E36209;--shiki-dark:#FFAB70">user</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">viewable</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">new</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">Set</span><span style="color:#24292E;--shiki-dark:#E1E4E8">([</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    </span><span style="color:#D73A49;--shiki-dark:#F97583">...</span><span style="color:#24292E;--shiki-dark:#E1E4E8">user.access.assignments.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">map</span><span style="color:#24292E;--shiki-dark:#E1E4E8">((</span><span style="color:#E36209;--shiki-dark:#FFAB70">a</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">=&gt;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> a.building_id),</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    </span><span style="color:#D73A49;--shiki-dark:#F97583">...</span><span style="color:#24292E;--shiki-dark:#E1E4E8">user.access.orgAdminBuildings.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">map</span><span style="color:#24292E;--shiki-dark:#E1E4E8">((</span><span style="color:#E36209;--shiki-dark:#FFAB70">s</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">=&gt;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> s.building_id),</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  ]);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    uid: </span><span style="color:#6F42C1;--shiki-dark:#B392F0">ref</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'User'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, user.id),</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    attrs: {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">      issueViewerBuildings: [</span><span style="color:#D73A49;--shiki-dark:#F97583">...</span><span style="color:#24292E;--shiki-dark:#E1E4E8">viewable].</span><span style="color:#6F42C1;--shiki-dark:#B392F0">sort</span><span style="color:#24292E;--shiki-dark:#E1E4E8">((</span><span style="color:#E36209;--shiki-dark:#FFAB70">a</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">b</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">=&gt;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> a </span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> b).</span><span style="color:#6F42C1;--shiki-dark:#B392F0">map</span><span style="color:#24292E;--shiki-dark:#E1E4E8">((</span><span style="color:#E36209;--shiki-dark:#FFAB70">id</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">=&gt;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">ref</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'Building'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, id)),</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    },</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    parents: [],</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  };</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"> </span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">export</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">function</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">organisationEntity</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#E36209;--shiki-dark:#FFAB70">organisationId</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { uid: </span><span style="color:#6F42C1;--shiki-dark:#B392F0">ref</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'Organisation'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, organisationId), attrs: {}, parents: [] };</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"> </span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">export</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">function</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">buildingEntity</span><span style="color:#24292E;--shiki-dark:#E1E4E8">({ </span><span style="color:#E36209;--shiki-dark:#FFAB70">id</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">organisation_id</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> }) {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    uid: </span><span style="color:#6F42C1;--shiki-dark:#B392F0">ref</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'Building'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, id),</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    attrs: { organisation: </span><span style="color:#6F42C1;--shiki-dark:#B392F0">ref</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'Organisation'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, organisation_id) },</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    parents: [</span><span style="color:#6F42C1;--shiki-dark:#B392F0">ref</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'Organisation'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, organisation_id)],</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  };</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"> </span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">export</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">function</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">issueEntity</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#E36209;--shiki-dark:#FFAB70">issue</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">attrs</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    building: </span><span style="color:#6F42C1;--shiki-dark:#B392F0">ref</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'Building'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, issue.building_id),</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    status: issue.status,</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    priority: issue.priority,</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  };</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (issue.reported_by </span><span style="color:#D73A49;--shiki-dark:#F97583">!==</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">null</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    attrs.reportedBy </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">ref</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'User'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, issue.reported_by);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  }</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { uid: </span><span style="color:#6F42C1;--shiki-dark:#B392F0">ref</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'Issue'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, issue.id), attrs, parents: [</span><span style="color:#6F42C1;--shiki-dark:#B392F0">ref</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'Building'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, issue.building_id)] };</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></span></code></pre></div><ul>
+<li><strong>IDs become strings.</strong> Database integer <code>101</code> becomes <code>&quot;101&quot;</code>. <code>ref('Building', 10)</code> and <code>ref('Building', '10')</code> produce the same reference.</li>
+<li><strong><code>issueViewerBuildings</code></strong> is the union of the user's assigned buildings and the buildings they administer through an organisation. It is sorted only to make output easy to compare.</li>
+<li><strong>Revoked roles never appear</strong>, because <code>loadAccess</code> filtered them with <code>revoked_at IS NULL</code>. The mapper cannot include what it was never given.</li>
+<li><strong><code>reportedBy</code> is omitted when it is <code>null</code>.</strong> The schema declared it optional (<code>reportedBy?: User</code>). Cedar has no <code>null</code>; an attribute is either present with a value of the right type, or absent.</li>
+<li><strong>Parents.</strong> An issue's parent is its building; a building's parent is its organisation. The schema allowed these (<code>Issue in [Building]</code>, <code>Building in [Organisation]</code>). No policy uses them yet; Module 7 does.</li>
+</ul>
+<h3 id="step-3-a-complete-authorization-call"><a class="anchor" href="#step-3-a-complete-authorization-call" aria-hidden="true" tabindex="-1">#</a>3. A complete authorization call</h3>
+<p>The mapper builds single entities. A request needs the principal, the action, the resource, the context, and every entity a policy might look at. Create <code>src/authz/request.js</code>:</p>
+<div class="code-block kind-file">
+<div class="code-head"><span class="badge badge-new">Create file</span><span class="path">src/authz/request.js</span><span class="lang">JavaScript</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy file" aria-label="Copy file to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy file</span></button><template class="copy-src">import { ref, userEntity, organisationEntity, buildingEntity, issueEntity } from './entities.js';
+
+// Which entity type each action's resource is. Grows as actions move to Cedar.
+export const RESOURCE_TYPES = {
+  ViewIssue: 'Issue',
+};
+
+// Builds the request part of an isAuthorized call for one user, action and database row.
+export function buildAuthorizationCall(user, action, row) {
+  const type = RESOURCE_TYPES[action];
+  if (!type) {
+    throw new Error(`No Cedar resource type for action ${action}`);
+  }
+  const entities = [userEntity(user)];
+  let resource;
+  if (type === 'Issue') {
+    const issue = issueEntity(row);
+    entities.push(issue, buildingEntity({ id: row.building_id, organisation_id: row.organisation_id }), organisationEntity(row.organisation_id));
+    resource = issue.uid;
+  }
+  return {
+    principal: ref('User', user.id),
+    action: { type: 'Caretaker::Action', id: action },
+    resource,
+    context: {},
+    entities,
+  };
+}
+</template></div>
+<pre class="code"><code><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { ref, userEntity, organisationEntity, buildingEntity, issueEntity } </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'./entities.js'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"> </span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#6A737D;--shiki-dark:#6A737D">// Which entity type each action's resource is. Grows as actions move to Cedar.</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">export</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">RESOURCE_TYPES</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  ViewIssue: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'Issue'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"> </span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#6A737D;--shiki-dark:#6A737D">// Builds the request part of an isAuthorized call for one user, action and database row.</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">export</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">function</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">buildAuthorizationCall</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#E36209;--shiki-dark:#FFAB70">user</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">action</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">row</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">type</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">RESOURCE_TYPES</span><span style="color:#24292E;--shiki-dark:#E1E4E8">[action];</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">!</span><span style="color:#24292E;--shiki-dark:#E1E4E8">type) {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    </span><span style="color:#D73A49;--shiki-dark:#F97583">throw</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">new</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">Error</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">`No Cedar resource type for action ${</span><span style="color:#24292E;--shiki-dark:#E1E4E8">action</span><span style="color:#032F62;--shiki-dark:#9ECBFF">}`</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  }</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">entities</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> [</span><span style="color:#6F42C1;--shiki-dark:#B392F0">userEntity</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(user)];</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">let</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> resource;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (type </span><span style="color:#D73A49;--shiki-dark:#F97583">===</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'Issue'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">issue</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">issueEntity</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(row);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    entities.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">push</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(issue, </span><span style="color:#6F42C1;--shiki-dark:#B392F0">buildingEntity</span><span style="color:#24292E;--shiki-dark:#E1E4E8">({ id: row.building_id, organisation_id: row.organisation_id }), </span><span style="color:#6F42C1;--shiki-dark:#B392F0">organisationEntity</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(row.organisation_id));</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    resource </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> issue.uid;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  }</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    principal: </span><span style="color:#6F42C1;--shiki-dark:#B392F0">ref</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'User'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, user.id),</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    action: { type: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'Caretaker::Action'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, id: action },</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    resource,</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    context: {},</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    entities,</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  };</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></span></code></pre></div><p>The resource's building and organisation come from the <strong>issue row</strong> (<code>building_id</code>, and <code>organisation_id</code> from the join with <code>buildings</code> in <code>findIssue</code>). The URL only told us which issue to load.</p>
+<h3 id="step-4-an-explain-command"><a class="anchor" href="#step-4-an-explain-command" aria-hidden="true" tabindex="-1">#</a>4. An explain command</h3>
+<p>To remove the last black box, write a script that shows, for one user, action and issue, every value from the database rows to Cedar's answer. Create <code>scripts/authz-explain.js</code>:</p>
+<div class="code-block kind-file">
+<div class="code-head"><span class="badge badge-new">Create file</span><span class="path">scripts/authz-explain.js</span><span class="lang">JavaScript</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy file" aria-label="Copy file to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy file</span></button><template class="copy-src">// Usage: npm run authz:explain -- &lt;user&gt; &lt;action&gt; &lt;issueId&gt;
+// Example: npm run authz:explain -- alice ViewIssue 101
+import * as cedar from '@cedar-policy/cedar-wasm/nodejs';
+import { pool, query } from '../src/db.js';
+import { findUserById } from '../src/models/users.js';
+import { loadAccess } from '../src/models/access.js';
+import { findIssue } from '../src/models/issues.js';
+import { loadPolicyStore } from '../src/authz/policy-store.js';
+import { buildAuthorizationCall } from '../src/authz/request.js';
+
+const [name, action, issueId] = process.argv.slice(2);
+const show = (title, value) =&gt; console.log(`\n== ${title}\n${JSON.stringify(value, null, 2)}`);
+
+try {
+  const { rows } = await query('SELECT id FROM users WHERE email = $1', [`${name}@example.test`]);
+  if (rows.length === 0) throw new Error(`no user ${name}@example.test`);
+  const user = await findUserById(rows[0].id);
+  user.access = await loadAccess(user.id);
+  show('1. users row (the session holds only this id)', { id: user.id, email: user.email });
+  show('2. access rows loaded for this request', user.access);
+
+  const issue = await findIssue(Number(issueId));
+  if (!issue) throw new Error(`no issue ${issueId}`);
+  show('3. issue row', { id: issue.id, building_id: issue.building_id, organisation_id: issue.organisation_id, reported_by: issue.reported_by, status: issue.status, priority: issue.priority });
+
+  const call = buildAuthorizationCall(user, action, issue);
+  show('4. entities built by the mapper', call.entities);
+  show('5. request', { principal: call.principal, action: call.action, resource: call.resource, context: call.context });
+
+  const { schema, policies } = loadPolicyStore();
+  const answer = cedar.isAuthorized({ ...call, schema, validateRequest: true, policies: { staticPolicies: policies } });
+  show('6. Cedar answer', answer);
+} finally {
+  await pool.end();
+}
+</template></div>
+<pre class="code"><code><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#6A737D;--shiki-dark:#6A737D">// Usage: npm run authz:explain -- &lt;user&gt; &lt;action&gt; &lt;issueId&gt;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#6A737D;--shiki-dark:#6A737D">// Example: npm run authz:explain -- alice ViewIssue 101</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">*</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">as</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> cedar </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'@cedar-policy/cedar-wasm/nodejs'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { pool, query } </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'../src/db.js'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { findUserById } </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'../src/models/users.js'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { loadAccess } </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'../src/models/access.js'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { findIssue } </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'../src/models/issues.js'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { loadPolicyStore } </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'../src/authz/policy-store.js'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { buildAuthorizationCall } </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'../src/authz/request.js'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"> </span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> [</span><span style="color:#005CC5;--shiki-dark:#79B8FF">name</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">action</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">issueId</span><span style="color:#24292E;--shiki-dark:#E1E4E8">] </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> process.argv.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">slice</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">show</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#E36209;--shiki-dark:#FFAB70">title</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">value</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">=&gt;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> console.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">log</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">`</span><span style="color:#005CC5;--shiki-dark:#79B8FF">\n</span><span style="color:#032F62;--shiki-dark:#9ECBFF">== ${</span><span style="color:#24292E;--shiki-dark:#E1E4E8">title</span><span style="color:#032F62;--shiki-dark:#9ECBFF">}</span><span style="color:#005CC5;--shiki-dark:#79B8FF">\n</span><span style="color:#032F62;--shiki-dark:#9ECBFF">${</span><span style="color:#005CC5;--shiki-dark:#79B8FF">JSON</span><span style="color:#032F62;--shiki-dark:#9ECBFF">.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">stringify</span><span style="color:#032F62;--shiki-dark:#9ECBFF">(</span><span style="color:#24292E;--shiki-dark:#E1E4E8">value</span><span style="color:#032F62;--shiki-dark:#9ECBFF">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">null</span><span style="color:#032F62;--shiki-dark:#9ECBFF">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">2</span><span style="color:#032F62;--shiki-dark:#9ECBFF">)</span><span style="color:#032F62;--shiki-dark:#9ECBFF">}`</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"> </span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">try</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="color:#005CC5;--shiki-dark:#79B8FF">rows</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> } </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">query</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'SELECT id FROM users WHERE email = $1'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, [</span><span style="color:#032F62;--shiki-dark:#9ECBFF">`${</span><span style="color:#24292E;--shiki-dark:#E1E4E8">name</span><span style="color:#032F62;--shiki-dark:#9ECBFF">}@example.test`</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (rows.</span><span style="color:#005CC5;--shiki-dark:#79B8FF">length</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">===</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">throw</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">new</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">Error</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">`no user ${</span><span style="color:#24292E;--shiki-dark:#E1E4E8">name</span><span style="color:#032F62;--shiki-dark:#9ECBFF">}@example.test`</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">user</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">findUserById</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(rows[</span><span style="color:#005CC5;--shiki-dark:#79B8FF">0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">].id);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  user.access </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">loadAccess</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(user.id);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#6F42C1;--shiki-dark:#B392F0">show</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'1. users row (the session holds only this id)'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, { id: user.id, email: user.email });</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#6F42C1;--shiki-dark:#B392F0">show</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'2. access rows loaded for this request'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, user.access);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"> </span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">issue</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">findIssue</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">Number</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(issueId));</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">!</span><span style="color:#24292E;--shiki-dark:#E1E4E8">issue) </span><span style="color:#D73A49;--shiki-dark:#F97583">throw</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">new</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">Error</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">`no issue ${</span><span style="color:#24292E;--shiki-dark:#E1E4E8">issueId</span><span style="color:#032F62;--shiki-dark:#9ECBFF">}`</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#6F42C1;--shiki-dark:#B392F0">show</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'3. issue row'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, { id: issue.id, building_id: issue.building_id, organisation_id: issue.organisation_id, reported_by: issue.reported_by, status: issue.status, priority: issue.priority });</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"> </span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">call</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">buildAuthorizationCall</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(user, action, issue);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#6F42C1;--shiki-dark:#B392F0">show</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'4. entities built by the mapper'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, call.entities);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#6F42C1;--shiki-dark:#B392F0">show</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'5. request'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, { principal: call.principal, action: call.action, resource: call.resource, context: call.context });</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"> </span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="color:#005CC5;--shiki-dark:#79B8FF">schema</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">policies</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> } </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">loadPolicyStore</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">answer</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> cedar.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">isAuthorized</span><span style="color:#24292E;--shiki-dark:#E1E4E8">({ </span><span style="color:#D73A49;--shiki-dark:#F97583">...</span><span style="color:#24292E;--shiki-dark:#E1E4E8">call, schema, validateRequest: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">true</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, policies: { staticPolicies: policies } });</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#6F42C1;--shiki-dark:#B392F0">show</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'6. Cedar answer'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, answer);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">} </span><span style="color:#D73A49;--shiki-dark:#F97583">finally</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> pool.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">end</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></span></code></pre></div><div class="terminal kind-run">
+<div class="term-head"><span class="badge">Run</span><span class="cwd">caretaker/</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy command" aria-label="Copy command to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy command</span></button><template class="copy-src">npm pkg set scripts.authz:explain=&quot;node --env-file=.env scripts/authz-explain.js&quot;</template></div>
+<pre class="term"><code><span class="cmd"><span class="prompt" aria-hidden="true">$ </span>npm pkg set scripts.authz:explain=&quot;node --env-file=.env scripts/authz-explain.js&quot;</span></code></pre>
+</div><h2 id="run-and-inspect"><a class="anchor" href="#run-and-inspect" aria-hidden="true" tabindex="-1">#</a>Run and inspect</h2>
+<p>Explain the request behind <code>GET /issues/101</code> for Alice:</p>
+<div class="terminal kind-check">
+<div class="term-head"><span class="badge">Run and compare</span><span class="cwd">caretaker/</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy command" aria-label="Copy command to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy command</span></button><template class="copy-src">npm run authz:explain -- alice ViewIssue 101</template></div>
+<pre class="term"><code><span class="cmd"><span class="prompt" aria-hidden="true">$ </span>npm run authz:explain -- alice ViewIssue 101</span>
+<span class="out">
+&gt; caretaker@1.0.0 authz:explain
+&gt; node --env-file=.env scripts/authz-explain.js alice ViewIssue 101
+
+
+== 1. users row (the session holds only this id)
+{
+  &quot;id&quot;: 1,
+  &quot;email&quot;: &quot;alice@example.test&quot;
+}
+
+== 2. access rows loaded for this request
+{
+  &quot;memberships&quot;: [
+    {
+      &quot;organisation_id&quot;: 1,
+      &quot;organisation_name&quot;: &quot;Liffey Estates&quot;,
+      &quot;role&quot;: &quot;member&quot;
+    }
+  ],
+  &quot;assignments&quot;: [
+    {
+      &quot;building_id&quot;: 10,
+      &quot;building_name&quot;: &quot;Dublin Offices&quot;,
+      &quot;organisation_id&quot;: 1,
+      &quot;role&quot;: &quot;building_admin&quot;
+    },
+    {
+      &quot;building_id&quot;: 20,
+      &quot;building_name&quot;: &quot;Cork Apartments&quot;,
+      &quot;organisation_id&quot;: 1,
+      &quot;role&quot;: &quot;viewer&quot;
+    }
+  ],
+  &quot;orgAdminBuildings&quot;: []
+}
+
+== 3. issue row
+{
+  &quot;id&quot;: 101,</span>
+<details class="more-output"><summary>Show 111 more lines</summary><span class="out">  &quot;building_id&quot;: 10,
+  &quot;organisation_id&quot;: 1,
+  &quot;reported_by&quot;: 1,
+  &quot;status&quot;: &quot;open&quot;,
+  &quot;priority&quot;: &quot;high&quot;
+}
+
+== 4. entities built by the mapper
+[
+  {
+    &quot;uid&quot;: {
+      &quot;type&quot;: &quot;Caretaker::User&quot;,
+      &quot;id&quot;: &quot;1&quot;
+    },
+    &quot;attrs&quot;: {
+      &quot;issueViewerBuildings&quot;: [
+        {
+          &quot;type&quot;: &quot;Caretaker::Building&quot;,
+          &quot;id&quot;: &quot;10&quot;
+        },
+        {
+          &quot;type&quot;: &quot;Caretaker::Building&quot;,
+          &quot;id&quot;: &quot;20&quot;
+        }
+      ]
+    },
+    &quot;parents&quot;: []
+  },
+  {
+    &quot;uid&quot;: {
+      &quot;type&quot;: &quot;Caretaker::Issue&quot;,
+      &quot;id&quot;: &quot;101&quot;
+    },
+    &quot;attrs&quot;: {
+      &quot;building&quot;: {
+        &quot;type&quot;: &quot;Caretaker::Building&quot;,
+        &quot;id&quot;: &quot;10&quot;
+      },
+      &quot;status&quot;: &quot;open&quot;,
+      &quot;priority&quot;: &quot;high&quot;,
+      &quot;reportedBy&quot;: {
+        &quot;type&quot;: &quot;Caretaker::User&quot;,
+        &quot;id&quot;: &quot;1&quot;
+      }
+    },
+    &quot;parents&quot;: [
+      {
+        &quot;type&quot;: &quot;Caretaker::Building&quot;,
+        &quot;id&quot;: &quot;10&quot;
+      }
+    ]
+  },
+  {
+    &quot;uid&quot;: {
+      &quot;type&quot;: &quot;Caretaker::Building&quot;,
+      &quot;id&quot;: &quot;10&quot;
+    },
+    &quot;attrs&quot;: {
+      &quot;organisation&quot;: {
+        &quot;type&quot;: &quot;Caretaker::Organisation&quot;,
+        &quot;id&quot;: &quot;1&quot;
+      }
+    },
+    &quot;parents&quot;: [
+      {
+        &quot;type&quot;: &quot;Caretaker::Organisation&quot;,
+        &quot;id&quot;: &quot;1&quot;
+      }
+    ]
+  },
+  {
+    &quot;uid&quot;: {
+      &quot;type&quot;: &quot;Caretaker::Organisation&quot;,
+      &quot;id&quot;: &quot;1&quot;
+    },
+    &quot;attrs&quot;: {},
+    &quot;parents&quot;: []
+  }
+]
+
+== 5. request
+{
+  &quot;principal&quot;: {
+    &quot;type&quot;: &quot;Caretaker::User&quot;,
+    &quot;id&quot;: &quot;1&quot;
+  },
+  &quot;action&quot;: {
+    &quot;type&quot;: &quot;Caretaker::Action&quot;,
+    &quot;id&quot;: &quot;ViewIssue&quot;
+  },
+  &quot;resource&quot;: {
+    &quot;type&quot;: &quot;Caretaker::Issue&quot;,
+    &quot;id&quot;: &quot;101&quot;
+  },
+  &quot;context&quot;: {}
+}
+
+== 6. Cedar answer
+{
+  &quot;type&quot;: &quot;success&quot;,
+  &quot;response&quot;: {
+    &quot;decision&quot;: &quot;allow&quot;,
+    &quot;diagnostics&quot;: {
+      &quot;reason&quot;: [
+        &quot;view-issue&quot;
+      ],
+      &quot;errors&quot;: []
+    }
+  },
+  &quot;warnings&quot;: []
+}</span></details></code></pre>
+</div><p>Follow the numbers in the output; this is the whole chain with real values:</p>
+<ol>
+<li>The session cookie led to a session row holding <code>userId: 1</code> (lesson 4.2). That ID is the only thing about the user the request provided.</li>
+<li><code>loadAccess(1)</code> returned two active assignments, <code>10:building_admin</code> and <code>20:viewer</code>, and no <code>orgAdminBuildings</code>.</li>
+<li><code>findIssue(101)</code> returned <code>building_id: 10</code>, <code>organisation_id: 1</code>, <code>reported_by: 1</code>.</li>
+<li>The mapper produced <code>User::&quot;1&quot;</code> with <code>issueViewerBuildings: [Building::&quot;10&quot;, Building::&quot;20&quot;]</code>, and <code>Issue::&quot;101&quot;</code> with <code>building: Building::&quot;10&quot;</code> and parent <code>Building::&quot;10&quot;</code>, whose parent is <code>Organisation::&quot;1&quot;</code>.</li>
+<li>The request: principal <code>User::&quot;1&quot;</code>, action <code>ViewIssue</code>, resource <code>Issue::&quot;101&quot;</code>, empty context.</li>
+<li>Cedar evaluated <code>principal.issueViewerBuildings.contains(resource.building)</code>: does <code>[Building::&quot;10&quot;, Building::&quot;20&quot;]</code> contain <code>Building::&quot;10&quot;</code>? Yes. Decision <code>allow</code>, reason <code>view-issue</code>.</li>
+</ol>
+<p>Explore the same mapping interactively. Pick a user and a resource, then hover or focus any attribute of an entity to see the database row and column it came from. Revoked rows are shown greyed out, because <code>loadAccess</code> never returns them:</p>
+<div class="explorer" data-explorer="entity-mapper" data-preset="" data-base="../"><div class="explorer-loading">Loading interactive explorer…</div><noscript>This explorer needs JavaScript.</noscript></div>
+<p>The JavaScript equivalent of the policy is <code>user.issueViewerBuildings.some((s) =&gt; s.id === issue.building.id)</code>. One difference matters: Cedar compares entity references by <strong>type and ID</strong>. <code>Building::&quot;10&quot;</code> and <code>Organisation::&quot;10&quot;</code> are different, where a careless JavaScript comparison of raw numbers would treat them as equal.</p>
+<p>Now Carol, whose rights come from her organisation, not from assignments:</p>
+<div class="terminal kind-check">
+<div class="term-head"><span class="badge">Run and compare</span><span class="cwd">caretaker/</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy command" aria-label="Copy command to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy command</span></button><template class="copy-src">npm run authz:explain -- carol ViewIssue 103</template></div>
+<pre class="term"><code><span class="cmd"><span class="prompt" aria-hidden="true">$ </span>npm run authz:explain -- carol ViewIssue 103</span>
+<span class="out">
+&gt; caretaker@1.0.0 authz:explain
+&gt; node --env-file=.env scripts/authz-explain.js carol ViewIssue 103
+
+
+== 1. users row (the session holds only this id)
+{
+  &quot;id&quot;: 3,
+  &quot;email&quot;: &quot;carol@example.test&quot;
+}
+
+== 2. access rows loaded for this request
+{
+  &quot;memberships&quot;: [
+    {
+      &quot;organisation_id&quot;: 1,
+      &quot;organisation_name&quot;: &quot;Liffey Estates&quot;,
+      &quot;role&quot;: &quot;org_admin&quot;
+    }
+  ],
+  &quot;assignments&quot;: [],
+  &quot;orgAdminBuildings&quot;: [
+    {
+      &quot;building_id&quot;: 10,
+      &quot;organisation_id&quot;: 1
+    },
+    {
+      &quot;building_id&quot;: 20,
+      &quot;organisation_id&quot;: 1
+    }
+  ]
+}
+
+== 3. issue row
+{
+  &quot;id&quot;: 103,
+  &quot;building_id&quot;: 20,
+  &quot;organisation_id&quot;: 1,
+  &quot;reported_by&quot;: 4,
+  &quot;status&quot;: &quot;open&quot;,</span>
+<details class="more-output"><summary>Show 107 more lines</summary><span class="out">  &quot;priority&quot;: &quot;medium&quot;
+}
+
+== 4. entities built by the mapper
+[
+  {
+    &quot;uid&quot;: {
+      &quot;type&quot;: &quot;Caretaker::User&quot;,
+      &quot;id&quot;: &quot;3&quot;
+    },
+    &quot;attrs&quot;: {
+      &quot;issueViewerBuildings&quot;: [
+        {
+          &quot;type&quot;: &quot;Caretaker::Building&quot;,
+          &quot;id&quot;: &quot;10&quot;
+        },
+        {
+          &quot;type&quot;: &quot;Caretaker::Building&quot;,
+          &quot;id&quot;: &quot;20&quot;
+        }
+      ]
+    },
+    &quot;parents&quot;: []
+  },
+  {
+    &quot;uid&quot;: {
+      &quot;type&quot;: &quot;Caretaker::Issue&quot;,
+      &quot;id&quot;: &quot;103&quot;
+    },
+    &quot;attrs&quot;: {
+      &quot;building&quot;: {
+        &quot;type&quot;: &quot;Caretaker::Building&quot;,
+        &quot;id&quot;: &quot;20&quot;
+      },
+      &quot;status&quot;: &quot;open&quot;,
+      &quot;priority&quot;: &quot;medium&quot;,
+      &quot;reportedBy&quot;: {
+        &quot;type&quot;: &quot;Caretaker::User&quot;,
+        &quot;id&quot;: &quot;4&quot;
+      }
+    },
+    &quot;parents&quot;: [
+      {
+        &quot;type&quot;: &quot;Caretaker::Building&quot;,
+        &quot;id&quot;: &quot;20&quot;
+      }
+    ]
+  },
+  {
+    &quot;uid&quot;: {
+      &quot;type&quot;: &quot;Caretaker::Building&quot;,
+      &quot;id&quot;: &quot;20&quot;
+    },
+    &quot;attrs&quot;: {
+      &quot;organisation&quot;: {
+        &quot;type&quot;: &quot;Caretaker::Organisation&quot;,
+        &quot;id&quot;: &quot;1&quot;
+      }
+    },
+    &quot;parents&quot;: [
+      {
+        &quot;type&quot;: &quot;Caretaker::Organisation&quot;,
+        &quot;id&quot;: &quot;1&quot;
+      }
+    ]
+  },
+  {
+    &quot;uid&quot;: {
+      &quot;type&quot;: &quot;Caretaker::Organisation&quot;,
+      &quot;id&quot;: &quot;1&quot;
+    },
+    &quot;attrs&quot;: {},
+    &quot;parents&quot;: []
+  }
+]
+
+== 5. request
+{
+  &quot;principal&quot;: {
+    &quot;type&quot;: &quot;Caretaker::User&quot;,
+    &quot;id&quot;: &quot;3&quot;
+  },
+  &quot;action&quot;: {
+    &quot;type&quot;: &quot;Caretaker::Action&quot;,
+    &quot;id&quot;: &quot;ViewIssue&quot;
+  },
+  &quot;resource&quot;: {
+    &quot;type&quot;: &quot;Caretaker::Issue&quot;,
+    &quot;id&quot;: &quot;103&quot;
+  },
+  &quot;context&quot;: {}
+}
+
+== 6. Cedar answer
+{
+  &quot;type&quot;: &quot;success&quot;,
+  &quot;response&quot;: {
+    &quot;decision&quot;: &quot;allow&quot;,
+    &quot;diagnostics&quot;: {
+      &quot;reason&quot;: [
+        &quot;view-issue&quot;
+      ],
+      &quot;errors&quot;: []
+    }
+  },
+  &quot;warnings&quot;: []
+}</span></details></code></pre>
+</div><p>In section 2, <code>assignments</code> is empty and <code>orgAdminBuildings</code> lists buildings 10 and 20. In section 4 her <code>issueViewerBuildings</code> is the same as Alice's. The <strong>mapper</strong> applied the inheritance rule, in JavaScript, before Cedar saw anything. Keep that observation: it comes back in Module 7.</p>
+<p>And Ravi, whose role was revoked:</p>
+<div class="terminal kind-check">
+<div class="term-head"><span class="badge">Run and compare</span><span class="cwd">caretaker/</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy command" aria-label="Copy command to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy command</span></button><template class="copy-src">npm run authz:explain -- ravi ViewIssue 105</template></div>
+<pre class="term"><code><span class="cmd"><span class="prompt" aria-hidden="true">$ </span>npm run authz:explain -- ravi ViewIssue 105</span>
+<span class="out">
+&gt; caretaker@1.0.0 authz:explain
+&gt; node --env-file=.env scripts/authz-explain.js ravi ViewIssue 105
+
+
+== 1. users row (the session holds only this id)
+{
+  &quot;id&quot;: 6,
+  &quot;email&quot;: &quot;ravi@example.test&quot;
+}
+
+== 2. access rows loaded for this request
+{
+  &quot;memberships&quot;: [
+    {
+      &quot;organisation_id&quot;: 2,
+      &quot;organisation_name&quot;: &quot;Harbour Lets&quot;,
+      &quot;role&quot;: &quot;member&quot;
+    }
+  ],
+  &quot;assignments&quot;: [],
+  &quot;orgAdminBuildings&quot;: []
+}
+
+== 3. issue row
+{
+  &quot;id&quot;: 105,
+  &quot;building_id&quot;: 30,
+  &quot;organisation_id&quot;: 2,
+  &quot;reported_by&quot;: 2,
+  &quot;status&quot;: &quot;open&quot;,
+  &quot;priority&quot;: &quot;critical&quot;
+}
+
+== 4. entities built by the mapper
+[
+  {
+    &quot;uid&quot;: {
+      &quot;type&quot;: &quot;Caretaker::User&quot;,
+      &quot;id&quot;: &quot;6&quot;</span>
+<details class="more-output"><summary>Show 87 more lines</summary><span class="out">    },
+    &quot;attrs&quot;: {
+      &quot;issueViewerBuildings&quot;: []
+    },
+    &quot;parents&quot;: []
+  },
+  {
+    &quot;uid&quot;: {
+      &quot;type&quot;: &quot;Caretaker::Issue&quot;,
+      &quot;id&quot;: &quot;105&quot;
+    },
+    &quot;attrs&quot;: {
+      &quot;building&quot;: {
+        &quot;type&quot;: &quot;Caretaker::Building&quot;,
+        &quot;id&quot;: &quot;30&quot;
+      },
+      &quot;status&quot;: &quot;open&quot;,
+      &quot;priority&quot;: &quot;critical&quot;,
+      &quot;reportedBy&quot;: {
+        &quot;type&quot;: &quot;Caretaker::User&quot;,
+        &quot;id&quot;: &quot;2&quot;
+      }
+    },
+    &quot;parents&quot;: [
+      {
+        &quot;type&quot;: &quot;Caretaker::Building&quot;,
+        &quot;id&quot;: &quot;30&quot;
+      }
+    ]
+  },
+  {
+    &quot;uid&quot;: {
+      &quot;type&quot;: &quot;Caretaker::Building&quot;,
+      &quot;id&quot;: &quot;30&quot;
+    },
+    &quot;attrs&quot;: {
+      &quot;organisation&quot;: {
+        &quot;type&quot;: &quot;Caretaker::Organisation&quot;,
+        &quot;id&quot;: &quot;2&quot;
+      }
+    },
+    &quot;parents&quot;: [
+      {
+        &quot;type&quot;: &quot;Caretaker::Organisation&quot;,
+        &quot;id&quot;: &quot;2&quot;
+      }
+    ]
+  },
+  {
+    &quot;uid&quot;: {
+      &quot;type&quot;: &quot;Caretaker::Organisation&quot;,
+      &quot;id&quot;: &quot;2&quot;
+    },
+    &quot;attrs&quot;: {},
+    &quot;parents&quot;: []
+  }
+]
+
+== 5. request
+{
+  &quot;principal&quot;: {
+    &quot;type&quot;: &quot;Caretaker::User&quot;,
+    &quot;id&quot;: &quot;6&quot;
+  },
+  &quot;action&quot;: {
+    &quot;type&quot;: &quot;Caretaker::Action&quot;,
+    &quot;id&quot;: &quot;ViewIssue&quot;
+  },
+  &quot;resource&quot;: {
+    &quot;type&quot;: &quot;Caretaker::Issue&quot;,
+    &quot;id&quot;: &quot;105&quot;
+  },
+  &quot;context&quot;: {}
+}
+
+== 6. Cedar answer
+{
+  &quot;type&quot;: &quot;success&quot;,
+  &quot;response&quot;: {
+    &quot;decision&quot;: &quot;deny&quot;,
+    &quot;diagnostics&quot;: {
+      &quot;reason&quot;: [],
+      &quot;errors&quot;: []
+    }
+  },
+  &quot;warnings&quot;: []
+}</span></details></code></pre>
+</div><p>His <code>issueViewerBuildings</code> is an empty set. The revoked row is in the database, but <code>loadAccess</code> never returned it.</p>
+<h2 id="experiment"><a class="anchor" href="#experiment" aria-hidden="true" tabindex="-1">#</a>Experiment</h2>
+<p>Before we let Cedar decide anything in the app, prove that it would decide the same as <code>can()</code>. This test compares both, for every seeded user and every issue:</p>
+<div class="code-block kind-file">
+<div class="code-head"><span class="badge badge-new">Create file</span><span class="path">test/cedar-parity.test.js</span><span class="lang">JavaScript</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy file" aria-label="Copy file to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy file</span></button><template class="copy-src">import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import * as cedar from '@cedar-policy/cedar-wasm/nodejs';
+import { pool } from '../src/db.js';
+import { findUserById } from '../src/models/users.js';
+import { loadAccess } from '../src/models/access.js';
+import { findIssue } from '../src/models/issues.js';
+import { can } from '../src/authz/rules.js';
+import { loadPolicyStore } from '../src/authz/policy-store.js';
+import { buildAuthorizationCall } from '../src/authz/request.js';
+import { resetDatabase } from './helpers.js';
+
+before(resetDatabase);
+after(() =&gt; pool.end());
+
+test('Cedar and can() agree on ViewIssue for every user and issue', async () =&gt; {
+  const { schema, policies } = loadPolicyStore();
+  const { rows: issueRows } = await pool.query('SELECT id FROM issues ORDER BY id');
+  const mismatches = [];
+  let checked = 0;
+  for (let userId = 1; userId &lt;= 6; userId++) {
+    const user = await findUserById(userId);
+    user.access = await loadAccess(userId);
+    for (const { id } of issueRows) {
+      const issue = await findIssue(id);
+      const answer = cedar.isAuthorized({ ...buildAuthorizationCall(user, 'ViewIssue', issue), schema, validateRequest: true, policies: { staticPolicies: policies } });
+      assert.equal(answer.type, 'success', JSON.stringify(answer.errors));
+      const cedarAllows = answer.response.decision === 'allow';
+      if (cedarAllows !== can(user, 'ViewIssue', issue)) mismatches.push(`user ${userId} issue ${id}`);
+      checked++;
+    }
+  }
+  assert.deepEqual(mismatches, []);
+  assert.equal(checked, 6 * 30);
+});
+</template></div>
+<pre class="code"><code><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { test, before, after } </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'node:test'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> assert </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'node:assert/strict'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">*</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">as</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> cedar </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'@cedar-policy/cedar-wasm/nodejs'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { pool } </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'../src/db.js'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { findUserById } </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'../src/models/users.js'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { loadAccess } </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'../src/models/access.js'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { findIssue } </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'../src/models/issues.js'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { can } </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'../src/authz/rules.js'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { loadPolicyStore } </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'../src/authz/policy-store.js'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { buildAuthorizationCall } </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'../src/authz/request.js'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { resetDatabase } </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'./helpers.js'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"> </span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#6F42C1;--shiki-dark:#B392F0">before</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(resetDatabase);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#6F42C1;--shiki-dark:#B392F0">after</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(() </span><span style="color:#D73A49;--shiki-dark:#F97583">=&gt;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> pool.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">end</span><span style="color:#24292E;--shiki-dark:#E1E4E8">());</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"> </span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#6F42C1;--shiki-dark:#B392F0">test</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'Cedar and can() agree on ViewIssue for every user and issue'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">async</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> () </span><span style="color:#D73A49;--shiki-dark:#F97583">=&gt;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="color:#005CC5;--shiki-dark:#79B8FF">schema</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">policies</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> } </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">loadPolicyStore</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="color:#E36209;--shiki-dark:#FFAB70">rows</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">issueRows</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> } </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> pool.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">query</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'SELECT id FROM issues ORDER BY id'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">mismatches</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> [];</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">let</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> checked </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  </span><span style="color:#D73A49;--shiki-dark:#F97583">for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">let</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> userId </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; userId </span><span style="color:#D73A49;--shiki-dark:#F97583">&lt;=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">6</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; userId</span><span style="color:#D73A49;--shiki-dark:#F97583">++</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">user</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">findUserById</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(userId);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    user.access </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">loadAccess</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(userId);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    </span><span style="color:#D73A49;--shiki-dark:#F97583">for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="color:#005CC5;--shiki-dark:#79B8FF">id</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> } </span><span style="color:#D73A49;--shiki-dark:#F97583">of</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> issueRows) {</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">      </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">issue</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">findIssue</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(id);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">      </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">answer</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> cedar.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">isAuthorized</span><span style="color:#24292E;--shiki-dark:#E1E4E8">({ </span><span style="color:#D73A49;--shiki-dark:#F97583">...</span><span style="color:#6F42C1;--shiki-dark:#B392F0">buildAuthorizationCall</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(user, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'ViewIssue'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, issue), schema, validateRequest: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">true</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, policies: { staticPolicies: policies } });</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">      assert.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">equal</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(answer.type, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'success'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">JSON</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">stringify</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(answer.errors));</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">      </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">cedarAllows</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> answer.response.decision </span><span style="color:#D73A49;--shiki-dark:#F97583">===</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'allow'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">      </span><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (cedarAllows </span><span style="color:#D73A49;--shiki-dark:#F97583">!==</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">can</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(user, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'ViewIssue'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, issue)) mismatches.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">push</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">`user ${</span><span style="color:#24292E;--shiki-dark:#E1E4E8">userId</span><span style="color:#032F62;--shiki-dark:#9ECBFF">} issue ${</span><span style="color:#24292E;--shiki-dark:#E1E4E8">id</span><span style="color:#032F62;--shiki-dark:#9ECBFF">}`</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">      checked</span><span style="color:#D73A49;--shiki-dark:#F97583">++</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  }</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  assert.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">deepEqual</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(mismatches, []);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">  assert.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">equal</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(checked, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">6</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#D73A49;--shiki-dark:#F97583">*</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">30</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span></span><span class="ln"><span class="num" aria-hidden="true"></span><span class="sign" aria-hidden="true"></span><span class="src"><span style="color:#24292E;--shiki-dark:#E1E4E8">});</span></span></span></code></pre></div><div class="predict"><div class="predict-q"><span class="predict-label">Predict</span> 180 comparisons. If the mapper forgot <code>orgAdminBuildings</code>, how many would disagree, and for whom?</div><label class="predict-note"><span class="sr-only">Your prediction</span><textarea rows="2" placeholder="Write your prediction before you reveal the answer (saved in this browser only)" data-predict-key="m06-l03-1"></textarea></label>
+</div>
+<div class="terminal kind-check">
+<div class="term-head"><span class="badge">Run and compare</span><span class="cwd">caretaker/</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy command" aria-label="Copy command to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy command</span></button><template class="copy-src">npm test</template></div>
+<pre class="term"><code><span class="cmd"><span class="prompt" aria-hidden="true">$ </span>npm test</span>
+<span class="out">
+&gt; caretaker@1.0.0 test
+&gt; node --env-file=.env.test --test --test-concurrency=1 --test-reporter=spec &quot;test/**/*.test.js&quot;
+
+✔ view issue 101 (building 10) (432.717ms)
+✔ edit issue 101 (17.751375ms)
+✔ view issue 103 (building 20) (17.32925ms)
+✔ edit issue 103 (reported by dave) (16.936375ms)
+✔ report an issue at building 20 (17.687958ms)
+✔ view issue 105 (building 30) (17.153458ms)
+✔ view issue 106 (building 40, reported by bob) (15.254042ms)
+✔ approve inspection 201 (created by dave) (15.331917ms)
+✔ approve inspection 202 (created by alice) (15.083917ms)
+✔ update organisation 1 (14.425209ms)
+✔ issues in each user's list come only from the expected buildings (98.68975ms)
+✔ the scenario loads exactly as specified (210.338958ms)
+✔ only one active assignment per user, building and role (1.035916ms)
+✔ a revoked role can be granted again (0.830292ms)
+✔ the My access page shows what the server loaded (72.745167ms)
+✔ a correct login creates a session and shows the user (256.565541ms)
+✔ a wrong password or unknown email gets the same 401 (54.862084ms)
+✔ registration validates, creates a user, and logs them in (43.568166ms)
+✔ registering an existing email is a field error (30.780458ms)
+✔ logout destroys the session (50.650875ms)
+✔ a building can be created inside an organisation (269.18325ms)
+✔ a duplicate building name in the same organisation is a field error (4.527041ms)
+✔ the same building name is allowed in another organisation (9.600792ms)
+✔ a building with issues cannot be deleted (18.289875ms)
+✔ an empty building can be deleted (9.502917ms)
+✔ an organisation with buildings cannot be deleted, an empty one can (22.819833ms)
+✔ Cedar and can() agree on ViewIssue for every user and issue (457.189708ms)
+✔ a logged-in POST without a token is refused with 403 (281.872416ms)
+✔ a token from another session is refused (35.65375ms)
+✔ the right token in the form field works (10.839583ms)
+✔ every POST form on every page carries the token (40.134292ms)
+✔ the dashboard counts match the database (287.153958ms)
+✔ only the buildings carol can see appear (7.846708ms)
+✔ create a draft, edit it, submit it, approve it (316.715375ms)
+✔ invalid transitions are refused with 409 and change nothing (9.084583ms)
+✔ only drafts can be edited (5.199917ms)</span>
+<details class="more-output"><summary>Show 62 more lines</summary><span class="out">✔ returning a submitted inspection makes it editable again (7.859458ms)
+✔ concurrent approvals: exactly one wins (24.986709ms)
+✔ unknown actions are 404 (3.038375ms)
+✔ the issues list contains only issues from visible buildings (540.772583ms)
+✔ a filter for another tenant's building returns nothing (4.375209ms)
+✔ the inspections list is scoped too (10.472416ms)
+✔ organisations are listed for their members only (9.895541ms)
+✔ the dashboard counts only visible data (7.732042ms)
+✔ view issue 101 (building 10) (446.0715ms)
+✔ open the edit form for issue 101 (20.377125ms)
+✔ open the edit form for issue 103 (reported by dave, building 20) (19.242791ms)
+✔ view issue 105 (building 30) and 106 (building 40) (33.306916ms)
+✔ report an issue at building 20 (18.191083ms)
+✔ a reporter cannot edit their own issue once it is closed (6.087208ms)
+✔ only building admins may delete; refusals change nothing (13.415958ms)
+✔ the edit form cannot move an issue to another building (3.832375ms)
+✔ the list pages 10 at a time and reports the total (295.017ms)
+✔ pages do not overlap (17.385375ms)
+✔ filters combine with AND (5.639541ms)
+✔ sorting by priority puts critical first when descending (5.202625ms)
+✔ unknown sort keys and SQL in the query string are ignored (30.200334ms)
+✔ GET /issues lists issues from the database (300.411959ms)
+✔ GET /issues/101 shows one issue with its building (5.449416ms)
+✔ GET /issues/:id answers 404 for unknown or malformed ids (15.478292ms)
+✔ POST /issues re-renders the form with errors (4.494459ms)
+✔ POST /issues stores the issue and redirects to it (7.605958ms)
+✔ POST /issues with a building that does not exist is a form error, not a 500 (8.514625ms)
+✔ the stored row has the cleaned values and ignores a client-sent status (4.675083ms)
+✔ an issue time in the future is rejected (3.900791ms)
+✔ GET /issues/101/edit shows the current values (4.734208ms)
+✔ POST /issues/:id/edit changes the status and updated_at (4.796166ms)
+✔ POST /issues/:id/delete removes the issue (11.012125ms)
+✔ GET /organisations lists organisations with building counts (282.347209ms)
+✔ GET /organisations/1 shows its buildings, not other organisations' buildings (6.391792ms)
+✔ POST /organisations validates and creates (11.641791ms)
+✔ POST /organisations/:id/edit renames the organisation (9.911625ms)
+✔ unknown organisations are 404 (9.080125ms)
+✔ every policy is valid against the schema (24.591875ms)
+✔ failed logins are limited per client; the limit then blocks even correct passwords (348.227167ms)
+✔ anonymous requests are redirected to the login page (211.185583ms)
+✔ anonymous writes are refused and change nothing (11.146917ms)
+✔ login and register pages stay public (5.523708ms)
+✔ login issues a new session id (no session fixation) (33.196292ms)
+✔ returnTo only follows local paths (30.013917ms)
+✔ new issues and transitions record the logged-in user (72.152416ms)
+✔ the session cookie has the attributes we chose (31.676167ms)
+✔ organisation 1: view and update (498.122958ms)
+✔ ravi is still a member of organisation 2 but can see none of its buildings (6.213334ms)
+✔ building 10: view, update, delete (52.744042ms)
+✔ creating buildings needs org_admin (15.626625ms)
+✔ creating an organisation makes the creator its admin (9.623917ms)
+✔ inspections: view 201, open the edit form for draft 203 (39.174292ms)
+✔ approve inspection 201 (dave's): only building admins (14.896375ms)
+✔ creating an inspection needs inspector or building_admin at the chosen building (10.63025ms)
+ℹ tests 90
+ℹ suites 0
+ℹ pass 90
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9180.723875</span></details></code></pre>
+</div><details class="disclose disclose-reveal"><summary><span class="disclose-kind">Reveal</span> Answer</summary><div class="disclose-body">
+<p>With <code>orgAdminBuildings</code> included, all 180 agree. Without it, Carol's <code>issueViewerBuildings</code> would be empty, so the 28 issues at buildings 10 and 20 would disagree for her: <code>can()</code> allows (organisation inheritance in <code>rolesAtBuilding</code>), Cedar denies. Try it: remove the <code>...user.access.orgAdminBuildings...</code> line in <code>entities.js</code>, run <code>npm test</code>, read the mismatch list, then put the line back. A parity test like this is how you change an authorization engine without changing behaviour.</p>
+</div></details>
+<h2 id="checkpoint"><a class="anchor" href="#checkpoint" aria-hidden="true" tabindex="-1">#</a>Checkpoint</h2>
+<div class="terminal kind-check">
+<div class="term-head"><span class="badge">Run and compare</span><span class="cwd">caretaker/</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy command" aria-label="Copy command to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy command</span></button><template class="copy-src">npm test</template></div>
+<pre class="term"><code><span class="cmd"><span class="prompt" aria-hidden="true">$ </span>npm test</span>
+<span class="out">
+&gt; caretaker@1.0.0 test
+&gt; node --env-file=.env.test --test --test-concurrency=1 --test-reporter=spec &quot;test/**/*.test.js&quot;
+
+✔ view issue 101 (building 10) (465.300041ms)
+✔ edit issue 101 (19.473ms)
+✔ view issue 103 (building 20) (17.279291ms)
+✔ edit issue 103 (reported by dave) (20.368333ms)
+✔ report an issue at building 20 (18.916834ms)
+✔ view issue 105 (building 30) (17.054917ms)
+✔ view issue 106 (building 40, reported by bob) (15.422334ms)
+✔ approve inspection 201 (created by dave) (16.264917ms)
+✔ approve inspection 202 (created by alice) (16.529083ms)
+✔ update organisation 1 (15.715042ms)
+✔ issues in each user's list come only from the expected buildings (101.368208ms)
+✔ the scenario loads exactly as specified (190.095958ms)
+✔ only one active assignment per user, building and role (0.985916ms)
+✔ a revoked role can be granted again (0.987917ms)
+✔ the My access page shows what the server loaded (75.006167ms)
+✔ a correct login creates a session and shows the user (267.798958ms)
+✔ a wrong password or unknown email gets the same 401 (51.531875ms)
+✔ registration validates, creates a user, and logs them in (47.197333ms)
+✔ registering an existing email is a field error (31.556541ms)
+✔ logout destroys the session (49.447583ms)
+✔ a building can be created inside an organisation (281.295ms)
+✔ a duplicate building name in the same organisation is a field error (4.569375ms)
+✔ the same building name is allowed in another organisation (9.894416ms)
+✔ a building with issues cannot be deleted (20.27525ms)
+✔ an empty building can be deleted (10.026375ms)
+✔ an organisation with buildings cannot be deleted, an empty one can (21.673458ms)
+✔ Cedar and can() agree on ViewIssue for every user and issue (468.817792ms)
+✔ a logged-in POST without a token is refused with 403 (264.184417ms)
+✔ a token from another session is refused (37.839208ms)
+✔ the right token in the form field works (9.440458ms)
+✔ every POST form on every page carries the token (41.292208ms)
+✔ the dashboard counts match the database (272.809875ms)
+✔ only the buildings carol can see appear (5.758084ms)
+✔ create a draft, edit it, submit it, approve it (327.564584ms)
+✔ invalid transitions are refused with 409 and change nothing (9.512417ms)
+✔ only drafts can be edited (4.528542ms)</span>
+<details class="more-output"><summary>Show 62 more lines</summary><span class="out">✔ returning a submitted inspection makes it editable again (7.006833ms)
+✔ concurrent approvals: exactly one wins (22.235291ms)
+✔ unknown actions are 404 (3.463958ms)
+✔ the issues list contains only issues from visible buildings (524.441584ms)
+✔ a filter for another tenant's building returns nothing (3.701041ms)
+✔ the inspections list is scoped too (9.513708ms)
+✔ organisations are listed for their members only (8.469667ms)
+✔ the dashboard counts only visible data (6.551583ms)
+✔ view issue 101 (building 10) (452.630709ms)
+✔ open the edit form for issue 101 (21.16025ms)
+✔ open the edit form for issue 103 (reported by dave, building 20) (17.179167ms)
+✔ view issue 105 (building 30) and 106 (building 40) (31.620583ms)
+✔ report an issue at building 20 (18.2245ms)
+✔ a reporter cannot edit their own issue once it is closed (6.027292ms)
+✔ only building admins may delete; refusals change nothing (13.650541ms)
+✔ the edit form cannot move an issue to another building (3.334958ms)
+✔ the list pages 10 at a time and reports the total (279.470875ms)
+✔ pages do not overlap (17.495792ms)
+✔ filters combine with AND (5.436542ms)
+✔ sorting by priority puts critical first when descending (5.179083ms)
+✔ unknown sort keys and SQL in the query string are ignored (28.444958ms)
+✔ GET /issues lists issues from the database (271.444666ms)
+✔ GET /issues/101 shows one issue with its building (6.067292ms)
+✔ GET /issues/:id answers 404 for unknown or malformed ids (16.224ms)
+✔ POST /issues re-renders the form with errors (4.643625ms)
+✔ POST /issues stores the issue and redirects to it (7.656291ms)
+✔ POST /issues with a building that does not exist is a form error, not a 500 (3.63975ms)
+✔ the stored row has the cleaned values and ignores a client-sent status (3.764875ms)
+✔ an issue time in the future is rejected (3.708667ms)
+✔ GET /issues/101/edit shows the current values (4.331333ms)
+✔ POST /issues/:id/edit changes the status and updated_at (3.955584ms)
+✔ POST /issues/:id/delete removes the issue (8.582291ms)
+✔ GET /organisations lists organisations with building counts (255.808916ms)
+✔ GET /organisations/1 shows its buildings, not other organisations' buildings (6.32225ms)
+✔ POST /organisations validates and creates (12.277542ms)
+✔ POST /organisations/:id/edit renames the organisation (9.157542ms)
+✔ unknown organisations are 404 (6.387292ms)
+✔ every policy is valid against the schema (24.878792ms)
+✔ failed logins are limited per client; the limit then blocks even correct passwords (347.813042ms)
+✔ anonymous requests are redirected to the login page (214.181208ms)
+✔ anonymous writes are refused and change nothing (11.429916ms)
+✔ login and register pages stay public (5.974458ms)
+✔ login issues a new session id (no session fixation) (33.032875ms)
+✔ returnTo only follows local paths (30.096042ms)
+✔ new issues and transitions record the logged-in user (84.536625ms)
+✔ the session cookie has the attributes we chose (25.602667ms)
+✔ organisation 1: view and update (511.38ms)
+✔ ravi is still a member of organisation 2 but can see none of its buildings (6.030833ms)
+✔ building 10: view, update, delete (45.13275ms)
+✔ creating buildings needs org_admin (13.298459ms)
+✔ creating an organisation makes the creator its admin (7.76875ms)
+✔ inspections: view 201, open the edit form for draft 203 (32.92425ms)
+✔ approve inspection 201 (dave's): only building admins (12.876625ms)
+✔ creating an inspection needs inspector or building_admin at the chosen building (9.751583ms)
+ℹ tests 90
+ℹ suites 0
+ℹ pass 90
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9101.33525</span></details></code></pre>
+</div><div class="terminal kind-check">
+<div class="term-head"><span class="badge">Run and compare</span><span class="cwd">caretaker/</span><span class="spacer"></span><button type="button" class="copy-btn" data-label="Copy command" aria-label="Copy command to clipboard"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 4V2.5C4 1.67 4.67 1 5.5 1h7c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H12v1.5c0 .83-.67 1.5-1.5 1.5h-7C2.67 14 2 13.33 2 12.5v-7C2 4.67 2.67 4 3.5 4H4zm1.5 0h5c.83 0 1.5.67 1.5 1.5v4h.5V2.5h-7V4zm-2 1.5v7h7v-7h-7z"/></svg><span>Copy command</span></button><template class="copy-src">git add -A
+git commit -m &quot;Entity mapper, explain command and parity test&quot;</template></div>
+<pre class="term"><code><span class="cmd"><span class="prompt" aria-hidden="true">$ </span>git add -A</span>
+<span class="cmd"><span class="prompt" aria-hidden="true">$ </span>git commit -m &quot;Entity mapper, explain command and parity test&quot;</span>
+<span class="out">[main 8b4a9a6] Entity mapper, explain command and parity test
+ 6 files changed, 159 insertions(+), 3 deletions(-)
+ create mode 100644 scripts/authz-explain.js
+ create mode 100644 src/authz/entities.js
+ create mode 100644 src/authz/request.js
+ create mode 100644 test/cedar-parity.test.js</span></code></pre>
+</div><details class="disclose disclose-debug"><summary><span class="disclose-kind">Symptom</span> The parity test fails for every user</summary><div class="disclose-body">
+<p>Check that IDs are compared as strings in references (<code>ref</code> converts with <code>String(id)</code>), and that <code>findIssue</code> returns <code>organisation_id</code>.</p>
+</div></details>
+<details class="disclose disclose-debug"><summary><span class="disclose-kind">Symptom</span> <code>entity ... does not exist</code> in the explain output</summary><div class="disclose-body">
+<p>An entity referenced as the principal or resource is missing from <code>entities</code>. <code>buildAuthorizationCall</code> must push the principal, the resource, and the resource's building and organisation.</p>
+</div></details>
+<h2 id="recap-and-next-step"><a class="anchor" href="#recap-and-next-step" aria-hidden="true" tabindex="-1">#</a>Recap and next step</h2>
+<p>The mapper builds entities only from server-side data: the user ID from the session, roles from <code>loadAccess</code>, the issue from <code>findIssue</code>. <code>buildAuthorizationCall</code> assembles principal, action, resource, context and entities. The explain command shows every value on the path from rows to decision. The parity test proves Cedar and <code>can()</code> agree for 180 user–issue pairs.</p>
+<p>Cedar is ready to take over its first decision. Next lesson it does, inside the running app, behind the same <code>can()</code> function, with no change to any route or test.</p>
+
+<section class="lesson-end">
+<p class="checkpoint-link"><a href="../checkpoints/m06-l03.html">Open the checkpoint files for lesson 6.3</a> <span class="muted">(separate page; only files from this lesson and earlier)</span></p>
+<button type="button" class="btn btn-primary mark-complete" data-mark-complete aria-pressed="false">Mark lesson 6.3 complete</button>
+</section>
+<nav class="prev-next" aria-label="Lesson"><a class="pn prev" href="m06-l02.html" rel="prev"><span class="pn-dir">← Previous</span><span class="pn-title">6.2 A schema, and policies that are checked before they run</span></a><a class="pn next" href="m06-l04.html" rel="next"><span class="pn-dir">Next →</span><span class="pn-title">6.4 Cedar behind can(): the first route</span></a></nav>
+</article></main>
+<aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ol><li><a href="#starting-point">Starting point</a></li><li><a href="#outcome">Outcome</a></li><li><a href="#the-problem">The problem</a></li><li><a href="#build-it">Build it</a></li><li><a href="#run-and-inspect">Run and inspect</a></li><li><a href="#experiment">Experiment</a></li><li><a href="#checkpoint">Checkpoint</a></li><li><a href="#recap-and-next-step">Recap and next step</a></li></ol></aside>
+</div>
+<div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search the course" hidden>
+  <div class="search-panel">
+    <div class="search-input-row"><input type="search" placeholder="Search lessons, code and concepts" aria-label="Search" autocomplete="off"><button type="button" class="icon-btn" data-close-search aria-label="Close search">✕</button></div>
+    <ol class="search-results" role="listbox"></ol>
+    <div class="search-foot"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>Enter</kbd> open <kbd>Esc</kbd> close</div>
+  </div>
+</div>
+<div class="kbd-help" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" hidden>
+  <div class="kbd-panel"><h2>Keyboard shortcuts</h2><dl>
+  <dt><kbd>/</kbd></dt><dd>Search</dd><dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Previous / next lesson</dd><dt><kbd>m</kbd></dt><dd>Mark lesson complete</dd><dt><kbd>t</kbd></dt><dd>Change theme</dd><dt><kbd>?</kbd></dt><dd>This help</dd><dt><kbd>Esc</kbd></dt><dd>Close dialogs</dd></dl>
+  <button type="button" class="btn" data-close-help>Close</button></div>
+</div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/site.js" defer></script>
+<script type="module" src="../assets/explorers/index.js"></script>
+</body>
+</html>

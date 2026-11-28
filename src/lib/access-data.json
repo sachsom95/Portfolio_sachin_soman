@@ -1,0 +1,753 @@
+{
+ "cedarVersion": "4.14.0",
+ "schema": "// What Cedar may see in Caretaker, and in what shape. Version 2.\nnamespace Caretaker {\n  entity Organisation;\n\n  entity Building in [Organisation] = {\n    organisation: Organisation,\n  };\n\n  // Version 2: facts only. Each set holds exactly the rows the database has.\n  entity User = {\n    viewerBuildings: Set<Building>,\n    reporterBuildings: Set<Building>,\n    inspectorBuildings: Set<Building>,\n    adminBuildings: Set<Building>,\n    memberOrganisations: Set<Organisation>,\n    adminOrganisations: Set<Organisation>,\n  };\n\n  entity Issue in [Building] = {\n    building: Building,\n    status: String,\n    priority: String,\n    reportedBy?: User,\n  };\n\n  entity WorkOrder in [Issue] = {\n    issue: Issue,\n    assignee: User,\n    status: String,\n    createdBy?: User,\n  };\n\n  entity Inspection in [Building] = {\n    building: Building,\n    status: String,\n    createdBy?: User,\n  };\n\n  // Action groups. A policy about a group applies to every action in it.\n  action ReadBuildingData;\n  action AdministerBuilding;\n  action AdministerOrganisation;\n\n  action ViewOrganisation appliesTo { principal: [User], resource: [Organisation] };\n  action UpdateOrganisation, DeleteOrganisation, CreateBuilding in [AdministerOrganisation] appliesTo {\n    principal: [User],\n    resource: [Organisation],\n  };\n  action DeleteBuilding in [AdministerOrganisation] appliesTo { principal: [User], resource: [Building] };\n  action ViewMembers in [AdministerOrganisation] appliesTo { principal: [User], resource: [Organisation] };\n  action ManageMembers in [AdministerOrganisation] appliesTo {\n    principal: [User],\n    resource: [Organisation],\n    context: { targetUser: User, role: String },\n  };\n\n  action ViewBuilding in [ReadBuildingData] appliesTo { principal: [User], resource: [Building] };\n  action ViewIssue in [ReadBuildingData] appliesTo { principal: [User], resource: [Issue] };\n  action ViewInspection in [ReadBuildingData] appliesTo { principal: [User], resource: [Inspection] };\n\n  action CreateIssue, CreateInspection, UpdateBuilding in [AdministerBuilding] appliesTo { principal: [User], resource: [Building] };\n  action ViewBuildingAccess in [AdministerBuilding] appliesTo { principal: [User], resource: [Building] };\n  action ManageBuildingRoles in [AdministerBuilding] appliesTo {\n    principal: [User],\n    resource: [Building],\n    context: { targetUser: User, role: String },\n  };\n  action UpdateIssue, DeleteIssue in [AdministerBuilding] appliesTo { principal: [User], resource: [Issue] };\n  action UpdateInspection, SubmitInspection, ApproveInspection, ReturnInspection in [AdministerBuilding] appliesTo {\n    principal: [User],\n    resource: [Inspection],\n  };\n\n  action ViewWorkOrder in [ReadBuildingData] appliesTo { principal: [User], resource: [WorkOrder] };\n  action CompleteWorkOrder, DeleteWorkOrder in [AdministerBuilding] appliesTo {\n    principal: [User],\n    resource: [WorkOrder],\n  };\n  action CreateWorkOrder in [AdministerBuilding] appliesTo {\n    principal: [User],\n    resource: [Issue],\n    context: { assignee: User },\n  };\n}\n",
+ "policies": {
+  "assignee-completes-work-order": "// The assignee may mark their own open work order as done.\npermit (principal, action == Caretaker::Action::\"CompleteWorkOrder\", resource)\nwhen { resource.assignee == principal && resource.status == \"open\" };\n",
+  "building-admin": "// Building admins may do every administrative action at their buildings.\n// Organisation admins are building admins at every building of their organisation.\npermit (principal, action in Caretaker::Action::\"AdministerBuilding\", resource)\nwhen { resource in principal.adminBuildings || resource in principal.adminOrganisations };\n",
+  "building-read": "// Any role at a building (or administering its organisation) lets you read the building's data.\n// \"resource in S\" is true if the resource is S, or S is one of its ancestors:\n// an issue is in its building, and a building is in its organisation.\npermit (principal, action in Caretaker::Action::\"ReadBuildingData\", resource)\nwhen {\n  resource in principal.viewerBuildings ||\n  resource in principal.reporterBuildings ||\n  resource in principal.inspectorBuildings ||\n  resource in principal.adminBuildings ||\n  resource in principal.adminOrganisations\n};\n",
+  "forbid-building-admin-grants": "// Only organisation admins may grant or revoke the building_admin role.\nforbid (principal, action == Caretaker::Action::\"ManageBuildingRoles\", resource)\nwhen { context.role == \"building_admin\" }\nunless { resource in principal.adminOrganisations };\n",
+  "forbid-self-approval": "// Separation of duties: nobody approves an inspection they created,\n// whatever other policies permit.\nforbid (principal, action == Caretaker::Action::\"ApproveInspection\", resource)\nwhen { resource has createdBy && resource.createdBy == principal };\n",
+  "forbid-self-assignment": "// Nobody assigns a work order to themselves.\nforbid (principal, action == Caretaker::Action::\"CreateWorkOrder\", resource)\nwhen { context.assignee == principal };\n",
+  "forbid-self-membership-change": "// Nobody changes their own membership: no self-promotion, and no admin\n// removing their own rights by accident.\nforbid (principal, action == Caretaker::Action::\"ManageMembers\", resource)\nwhen { context.targetUser == principal };\n",
+  "forbid-self-role-change": "// Nobody grants or revokes their own building roles.\nforbid (principal, action == Caretaker::Action::\"ManageBuildingRoles\", resource)\nwhen { context.targetUser == principal };\n",
+  "inspector-create-inspection": "// Inspectors may create inspections at their buildings.\npermit (principal, action == Caretaker::Action::\"CreateInspection\", resource)\nwhen { resource in principal.inspectorBuildings };\n",
+  "inspector-own-inspections": "// Inspectors may edit and submit inspections they created.\npermit (\n  principal,\n  action in [Caretaker::Action::\"UpdateInspection\", Caretaker::Action::\"SubmitInspection\"],\n  resource\n)\nwhen {\n  resource in principal.inspectorBuildings &&\n  resource has createdBy &&\n  resource.createdBy == principal\n};\n",
+  "org-admin": "// Organisation admins may manage the organisation itself and its buildings.\npermit (principal, action in Caretaker::Action::\"AdministerOrganisation\", resource)\nwhen { resource in principal.adminOrganisations };\n",
+  "org-member": "// Members may view their organisation.\npermit (principal, action == Caretaker::Action::\"ViewOrganisation\", resource)\nwhen { resource in principal.memberOrganisations };\n",
+  "reporter-create-issue": "// Reporters may report issues at their buildings.\npermit (principal, action == Caretaker::Action::\"CreateIssue\", resource)\nwhen { resource in principal.reporterBuildings };\n",
+  "reporter-creates-work-orders": "// The reporter of an issue may plan work orders for it while it is not closed.\npermit (principal, action == Caretaker::Action::\"CreateWorkOrder\", resource)\nwhen {\n  resource in principal.reporterBuildings &&\n  resource has reportedBy &&\n  resource.reportedBy == principal &&\n  resource.status != \"closed\"\n};\n",
+  "reporter-own-issues": "// Reporters may edit issues they reported, while the issue is not closed.\npermit (principal, action == Caretaker::Action::\"UpdateIssue\", resource)\nwhen {\n  resource in principal.reporterBuildings &&\n  resource has reportedBy &&\n  resource.reportedBy == principal &&\n  resource.status != \"closed\"\n};\n"
+ },
+ "entities": [
+  {
+   "uid": {
+    "type": "Caretaker::User",
+    "id": "1"
+   },
+   "attrs": {
+    "viewerBuildings": [
+     {
+      "type": "Caretaker::Building",
+      "id": "20"
+     }
+    ],
+    "reporterBuildings": [],
+    "inspectorBuildings": [],
+    "adminBuildings": [
+     {
+      "type": "Caretaker::Building",
+      "id": "10"
+     }
+    ],
+    "memberOrganisations": [
+     {
+      "type": "Caretaker::Organisation",
+      "id": "1"
+     }
+    ],
+    "adminOrganisations": []
+   },
+   "parents": []
+  },
+  {
+   "uid": {
+    "type": "Caretaker::User",
+    "id": "2"
+   },
+   "attrs": {
+    "viewerBuildings": [],
+    "reporterBuildings": [],
+    "inspectorBuildings": [],
+    "adminBuildings": [
+     {
+      "type": "Caretaker::Building",
+      "id": "30"
+     }
+    ],
+    "memberOrganisations": [
+     {
+      "type": "Caretaker::Organisation",
+      "id": "2"
+     }
+    ],
+    "adminOrganisations": []
+   },
+   "parents": []
+  },
+  {
+   "uid": {
+    "type": "Caretaker::User",
+    "id": "3"
+   },
+   "attrs": {
+    "viewerBuildings": [],
+    "reporterBuildings": [],
+    "inspectorBuildings": [],
+    "adminBuildings": [],
+    "memberOrganisations": [
+     {
+      "type": "Caretaker::Organisation",
+      "id": "1"
+     }
+    ],
+    "adminOrganisations": [
+     {
+      "type": "Caretaker::Organisation",
+      "id": "1"
+     }
+    ]
+   },
+   "parents": []
+  },
+  {
+   "uid": {
+    "type": "Caretaker::User",
+    "id": "4"
+   },
+   "attrs": {
+    "viewerBuildings": [],
+    "reporterBuildings": [
+     {
+      "type": "Caretaker::Building",
+      "id": "20"
+     }
+    ],
+    "inspectorBuildings": [
+     {
+      "type": "Caretaker::Building",
+      "id": "10"
+     }
+    ],
+    "adminBuildings": [],
+    "memberOrganisations": [
+     {
+      "type": "Caretaker::Organisation",
+      "id": "1"
+     }
+    ],
+    "adminOrganisations": []
+   },
+   "parents": []
+  },
+  {
+   "uid": {
+    "type": "Caretaker::User",
+    "id": "5"
+   },
+   "attrs": {
+    "viewerBuildings": [],
+    "reporterBuildings": [],
+    "inspectorBuildings": [],
+    "adminBuildings": [],
+    "memberOrganisations": [],
+    "adminOrganisations": []
+   },
+   "parents": []
+  },
+  {
+   "uid": {
+    "type": "Caretaker::User",
+    "id": "6"
+   },
+   "attrs": {
+    "viewerBuildings": [],
+    "reporterBuildings": [],
+    "inspectorBuildings": [],
+    "adminBuildings": [],
+    "memberOrganisations": [
+     {
+      "type": "Caretaker::Organisation",
+      "id": "2"
+     }
+    ],
+    "adminOrganisations": []
+   },
+   "parents": []
+  },
+  {
+   "uid": {
+    "type": "Caretaker::Organisation",
+    "id": "1"
+   },
+   "attrs": {},
+   "parents": []
+  },
+  {
+   "uid": {
+    "type": "Caretaker::Organisation",
+    "id": "2"
+   },
+   "attrs": {},
+   "parents": []
+  },
+  {
+   "uid": {
+    "type": "Caretaker::Building",
+    "id": "10"
+   },
+   "attrs": {
+    "organisation": {
+     "type": "Caretaker::Organisation",
+     "id": "1"
+    }
+   },
+   "parents": [
+    {
+     "type": "Caretaker::Organisation",
+     "id": "1"
+    }
+   ]
+  },
+  {
+   "uid": {
+    "type": "Caretaker::Building",
+    "id": "20"
+   },
+   "attrs": {
+    "organisation": {
+     "type": "Caretaker::Organisation",
+     "id": "1"
+    }
+   },
+   "parents": [
+    {
+     "type": "Caretaker::Organisation",
+     "id": "1"
+    }
+   ]
+  },
+  {
+   "uid": {
+    "type": "Caretaker::Building",
+    "id": "30"
+   },
+   "attrs": {
+    "organisation": {
+     "type": "Caretaker::Organisation",
+     "id": "2"
+    }
+   },
+   "parents": [
+    {
+     "type": "Caretaker::Organisation",
+     "id": "2"
+    }
+   ]
+  },
+  {
+   "uid": {
+    "type": "Caretaker::Building",
+    "id": "40"
+   },
+   "attrs": {
+    "organisation": {
+     "type": "Caretaker::Organisation",
+     "id": "2"
+    }
+   },
+   "parents": [
+    {
+     "type": "Caretaker::Organisation",
+     "id": "2"
+    }
+   ]
+  },
+  {
+   "uid": {
+    "type": "Caretaker::Issue",
+    "id": "101"
+   },
+   "attrs": {
+    "building": {
+     "type": "Caretaker::Building",
+     "id": "10"
+    },
+    "status": "open",
+    "priority": "high",
+    "reportedBy": {
+     "type": "Caretaker::User",
+     "id": "1"
+    }
+   },
+   "parents": [
+    {
+     "type": "Caretaker::Building",
+     "id": "10"
+    }
+   ]
+  },
+  {
+   "uid": {
+    "type": "Caretaker::Issue",
+    "id": "102"
+   },
+   "attrs": {
+    "building": {
+     "type": "Caretaker::Building",
+     "id": "10"
+    },
+    "status": "closed",
+    "priority": "low",
+    "reportedBy": {
+     "type": "Caretaker::User",
+     "id": "1"
+    }
+   },
+   "parents": [
+    {
+     "type": "Caretaker::Building",
+     "id": "10"
+    }
+   ]
+  },
+  {
+   "uid": {
+    "type": "Caretaker::Issue",
+    "id": "103"
+   },
+   "attrs": {
+    "building": {
+     "type": "Caretaker::Building",
+     "id": "20"
+    },
+    "status": "open",
+    "priority": "medium",
+    "reportedBy": {
+     "type": "Caretaker::User",
+     "id": "4"
+    }
+   },
+   "parents": [
+    {
+     "type": "Caretaker::Building",
+     "id": "20"
+    }
+   ]
+  },
+  {
+   "uid": {
+    "type": "Caretaker::Issue",
+    "id": "104"
+   },
+   "attrs": {
+    "building": {
+     "type": "Caretaker::Building",
+     "id": "20"
+    },
+    "status": "investigating",
+    "priority": "high",
+    "reportedBy": {
+     "type": "Caretaker::User",
+     "id": "4"
+    }
+   },
+   "parents": [
+    {
+     "type": "Caretaker::Building",
+     "id": "20"
+    }
+   ]
+  },
+  {
+   "uid": {
+    "type": "Caretaker::Issue",
+    "id": "105"
+   },
+   "attrs": {
+    "building": {
+     "type": "Caretaker::Building",
+     "id": "30"
+    },
+    "status": "open",
+    "priority": "critical",
+    "reportedBy": {
+     "type": "Caretaker::User",
+     "id": "2"
+    }
+   },
+   "parents": [
+    {
+     "type": "Caretaker::Building",
+     "id": "30"
+    }
+   ]
+  },
+  {
+   "uid": {
+    "type": "Caretaker::Issue",
+    "id": "106"
+   },
+   "attrs": {
+    "building": {
+     "type": "Caretaker::Building",
+     "id": "40"
+    },
+    "status": "open",
+    "priority": "low",
+    "reportedBy": {
+     "type": "Caretaker::User",
+     "id": "2"
+    }
+   },
+   "parents": [
+    {
+     "type": "Caretaker::Building",
+     "id": "40"
+    }
+   ]
+  },
+  {
+   "uid": {
+    "type": "Caretaker::Inspection",
+    "id": "201"
+   },
+   "attrs": {
+    "building": {
+     "type": "Caretaker::Building",
+     "id": "10"
+    },
+    "status": "submitted",
+    "createdBy": {
+     "type": "Caretaker::User",
+     "id": "4"
+    }
+   },
+   "parents": [
+    {
+     "type": "Caretaker::Building",
+     "id": "10"
+    }
+   ]
+  },
+  {
+   "uid": {
+    "type": "Caretaker::Inspection",
+    "id": "202"
+   },
+   "attrs": {
+    "building": {
+     "type": "Caretaker::Building",
+     "id": "10"
+    },
+    "status": "submitted",
+    "createdBy": {
+     "type": "Caretaker::User",
+     "id": "1"
+    }
+   },
+   "parents": [
+    {
+     "type": "Caretaker::Building",
+     "id": "10"
+    }
+   ]
+  },
+  {
+   "uid": {
+    "type": "Caretaker::Inspection",
+    "id": "203"
+   },
+   "attrs": {
+    "building": {
+     "type": "Caretaker::Building",
+     "id": "20"
+    },
+    "status": "draft",
+    "createdBy": {
+     "type": "Caretaker::User",
+     "id": "3"
+    }
+   },
+   "parents": [
+    {
+     "type": "Caretaker::Building",
+     "id": "20"
+    }
+   ]
+  },
+  {
+   "uid": {
+    "type": "Caretaker::Inspection",
+    "id": "204"
+   },
+   "attrs": {
+    "building": {
+     "type": "Caretaker::Building",
+     "id": "30"
+    },
+    "status": "draft",
+    "createdBy": {
+     "type": "Caretaker::User",
+     "id": "2"
+    }
+   },
+   "parents": [
+    {
+     "type": "Caretaker::Building",
+     "id": "30"
+    }
+   ]
+  }
+ ],
+ "initial": {
+  "1": {
+   "view-101": {
+    "outcome": "allow",
+    "policies": [
+     "building-read"
+    ]
+   },
+   "edit-101": {
+    "outcome": "allow",
+    "policies": [
+     "building-admin"
+    ]
+   },
+   "edit-103": {
+    "outcome": "none",
+    "policies": []
+   },
+   "approve-201": {
+    "outcome": "allow",
+    "policies": [
+     "building-admin"
+    ]
+   },
+   "approve-202": {
+    "outcome": "forbid",
+    "policies": [
+     "forbid-self-approval"
+    ]
+   },
+   "grant-admin": {
+    "outcome": "forbid",
+    "policies": [
+     "forbid-building-admin-grants"
+    ]
+   }
+  },
+  "2": {
+   "view-101": {
+    "outcome": "none",
+    "policies": []
+   },
+   "edit-101": {
+    "outcome": "none",
+    "policies": []
+   },
+   "edit-103": {
+    "outcome": "none",
+    "policies": []
+   },
+   "approve-201": {
+    "outcome": "none",
+    "policies": []
+   },
+   "approve-202": {
+    "outcome": "none",
+    "policies": []
+   },
+   "grant-admin": {
+    "outcome": "forbid",
+    "policies": [
+     "forbid-building-admin-grants"
+    ]
+   }
+  },
+  "3": {
+   "view-101": {
+    "outcome": "allow",
+    "policies": [
+     "building-read"
+    ]
+   },
+   "edit-101": {
+    "outcome": "allow",
+    "policies": [
+     "building-admin"
+    ]
+   },
+   "edit-103": {
+    "outcome": "allow",
+    "policies": [
+     "building-admin"
+    ]
+   },
+   "approve-201": {
+    "outcome": "allow",
+    "policies": [
+     "building-admin"
+    ]
+   },
+   "approve-202": {
+    "outcome": "allow",
+    "policies": [
+     "building-admin"
+    ]
+   },
+   "grant-admin": {
+    "outcome": "allow",
+    "policies": [
+     "building-admin"
+    ]
+   }
+  },
+  "4": {
+   "view-101": {
+    "outcome": "allow",
+    "policies": [
+     "building-read"
+    ]
+   },
+   "edit-101": {
+    "outcome": "none",
+    "policies": []
+   },
+   "edit-103": {
+    "outcome": "allow",
+    "policies": [
+     "reporter-own-issues"
+    ]
+   },
+   "approve-201": {
+    "outcome": "forbid",
+    "policies": [
+     "forbid-self-approval"
+    ]
+   },
+   "approve-202": {
+    "outcome": "none",
+    "policies": []
+   },
+   "grant-admin": {
+    "outcome": "forbid",
+    "policies": [
+     "forbid-building-admin-grants",
+     "forbid-self-role-change"
+    ]
+   }
+  },
+  "5": {
+   "view-101": {
+    "outcome": "none",
+    "policies": []
+   },
+   "edit-101": {
+    "outcome": "none",
+    "policies": []
+   },
+   "edit-103": {
+    "outcome": "none",
+    "policies": []
+   },
+   "approve-201": {
+    "outcome": "none",
+    "policies": []
+   },
+   "approve-202": {
+    "outcome": "none",
+    "policies": []
+   },
+   "grant-admin": {
+    "outcome": "forbid",
+    "policies": [
+     "forbid-building-admin-grants"
+    ]
+   }
+  },
+  "6": {
+   "view-101": {
+    "outcome": "none",
+    "policies": []
+   },
+   "edit-101": {
+    "outcome": "none",
+    "policies": []
+   },
+   "edit-103": {
+    "outcome": "none",
+    "policies": []
+   },
+   "approve-201": {
+    "outcome": "none",
+    "policies": []
+   },
+   "approve-202": {
+    "outcome": "none",
+    "policies": []
+   },
+   "grant-admin": {
+    "outcome": "forbid",
+    "policies": [
+     "forbid-building-admin-grants"
+    ]
+   }
+  }
+ },
+ "variants": {
+  "100": {
+   "1": ".....F",
+   "2": ".....F",
+   "3": "YYYYYY",
+   "4": "Y.Y..F",
+   "5": ".....F",
+   "6": ".....F"
+  },
+  "101": {
+   "1": "....FF",
+   "2": ".....F",
+   "3": "YYYYYY",
+   "4": "Y.YF.F",
+   "5": ".....F",
+   "6": ".....F"
+  },
+  "110": {
+   "1": ".....F",
+   "2": ".....F",
+   "3": "YYYYYY",
+   "4": "YYYYYF",
+   "5": ".....F",
+   "6": ".....F"
+  },
+  "111": {
+   "1": "....FF",
+   "2": ".....F",
+   "3": "YYYYYY",
+   "4": "YYYFYF",
+   "5": ".....F",
+   "6": ".....F"
+  },
+  "000": {
+   "1": "YY.YYF",
+   "2": ".....F",
+   "3": "YYYYYY",
+   "4": "Y.Y..F",
+   "5": ".....F",
+   "6": ".....F"
+  },
+  "010": {
+   "1": "YY.YYF",
+   "2": ".....F",
+   "3": "YYYYYY",
+   "4": "YYYYYF",
+   "5": ".....F",
+   "6": ".....F"
+  },
+  "001": {
+   "1": "YY.YFF",
+   "2": ".....F",
+   "3": "YYYYYY",
+   "4": "Y.YF.F",
+   "5": ".....F",
+   "6": ".....F"
+  },
+  "011": {
+   "1": "YY.YFF",
+   "2": ".....F",
+   "3": "YYYYYY",
+   "4": "YYYFYF",
+   "5": ".....F",
+   "6": ".....F"
+  }
+ }
+}

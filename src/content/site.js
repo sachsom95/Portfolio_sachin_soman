@@ -36,6 +36,21 @@ export const projects = [
 
 export const notes = [
   {
+    id: 'who-says-yes',
+    title: 'The cost of a simple yes',
+    description: 'A short note on roles, rules, and who decides.',
+    kicker: 'Engineering notes · 4 minute read',
+    introduction: 'Every app answers the same question many times a second: is this person allowed to do this?',
+    paragraphs: [
+      'The first answer is usually one line of code. If the user is an admin, show the button. It is easy to read, and for a while it is true. Then a second kind of user arrives, then a second company, then someone who should see one building but not the one next door. The check gets copied into every route, and each copy drifts a little.',
+      'Roles are the next answer. Give people a name for what they do (viewer, reporter, admin) and check the name instead of the person. That works until the role depends on where. An admin of one building is not an admin of every building. Four roles across forty buildings is a hundred and sixty roles, and someone has to keep every one of them straight.',
+      'A policy engine changes where the rule lives. With Cedar, the rules sit in one place, in a small language that reads close to a sentence: permit a person to view an issue when the issue belongs to a building they can see. A forbid always wins over a permit, so “nobody approves their own inspection” stays true when a new role arrives next year. Because the rules are data, you can ask every person about every door at once, and test the answers.',
+      'There is a cost. The engine does not look anything up. It decides only from the facts you hand it: who the person is, which roles they hold, which building the record belongs to. Hand it a stale role, or a building ID taken from the request, and it gives you a confident, wrong answer. Moving the rule out of the code does not remove the hard part. It moves it to the place where the facts are gathered.',
+      'Try the access lab. Revoke one role and watch which answers change. Then switch off a single forbid rule and see how far it reaches.'
+    ],
+    extra: { label: 'Try the access lab', url: '/labs/access/' }
+  },
+  {
     id: 'noise-and-delay',
     title: 'The cost of a calmer signal',
     description: 'A short note on noise, smoothing, and delay.',
@@ -72,6 +87,7 @@ export const about = {
 export function articlePath(id) {
   if (id === 'about') return '/about/';
   if (id === 'signal') return '/labs/signal/';
+  if (id === 'access') return '/labs/access/';
   if (id === 'guide') return '/products/engineering-notes/';
   if (projects.some(project => project.id === id)) return `/work/${id}/`;
   return `/writing/${id}/`;
@@ -83,5 +99,6 @@ export const pages = [
   ...notes.filter(note => !note.url).map(note => ({ id: note.id, path: articlePath(note.id), title: `${note.title} — Sachin Soman`, description: note.description })),
   { id: 'about', path: '/about/', title: 'About — Sachin Soman', description: about.introduction },
   { id: 'signal', path: '/labs/signal/', title: 'Can you find the signal? — Sachin Soman', description: 'An interactive experiment in noise, moving averages, and the trade-off between smoothing and delay.' },
+  { id: 'access', path: '/labs/access/', title: 'Who can open this? — Sachin Soman', description: 'An interactive experiment with roles, rules and the Cedar policy engine, running in your browser.' },
   { id: 'guide', path: '/products/engineering-notes/', title: 'Interactive engineering notes — Sachin Soman', description: 'A free sample lesson on noisy data and useful signals. A practical guide in development.' }
 ];

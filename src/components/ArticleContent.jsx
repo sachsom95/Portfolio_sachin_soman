@@ -1,17 +1,27 @@
 import { ArrowUpRightIcon, ArrowLeftIcon } from '@phosphor-icons/react';
 import { SignalLab } from './SignalLab';
+import { AccessLab } from './AccessLab';
 import { Artwork } from './Artwork';
 import { about, notes, projects } from '../content/site';
 
 export function ArticleContent({ selected }) {
   const article = [...projects, ...notes, about].find(item => item.id === selected);
   const isLab = selected === 'signal';
+  const isAccess = selected === 'access';
   const isProduct = selected === 'guide';
   return <article className="reader document-reader" aria-labelledby="reader-title">
     {selected && <div className="reader-inner">
-      <div className="reader-top"><span className="eyebrow">{isLab ? 'An experiment from the lab' : isProduct ? 'A small preview · In the works' : article?.kind || article?.kicker}</span><a className="text-link back-link" href="/"><ArrowLeftIcon size={18} weight="light" /> Back home</a></div>
-      <h1 id="reader-title">{isLab ? 'Can you find the signal?' : isProduct ? 'Make the invisible visible.' : article?.name || article?.title}</h1>
-      {isLab ? <>
+      <div className="reader-top"><span className="eyebrow">{isLab || isAccess ? 'An experiment from the lab' : isProduct ? 'A small preview · In the works' : article?.kind || article?.kicker}</span><a className="text-link back-link" href="/"><ArrowLeftIcon size={18} weight="light" /> Back home</a></div>
+      <h1 id="reader-title">{isLab ? 'Can you find the signal?' : isAccess ? 'Who can open this?' : isProduct ? 'Make the invisible visible.' : article?.name || article?.title}</h1>
+      {isAccess ? <>
+        <p className="reader-intro">A permission is a question with three parts: who, what, and which one.</p>
+        <AccessLab />
+        <h2>What you’re seeing</h2><p>Each cell is one real decision. The Cedar policy engine runs in your browser with fifteen rules, six people and four buildings owned by two property companies. A tick means a rule allowed the request. A cross means a forbid rule stopped it. A dash means nothing allowed it, and in Cedar, silence means no.</p>
+        <h2>One rule, many doors</h2><p>Switch off the self-approval rule and Alice can approve the inspection she wrote. Make Dave an admin at Dublin Offices and several answers change at once, but he still cannot approve inspection 201, because he wrote it. A permit opens one kind of door for the people it names. A forbid closes that door for everyone, whatever roles they hold. That is the point, and that is the risk.</p>
+        <h2>Where the facts come from</h2><p>The rules never change between cells. Only the facts do: which roles a person holds, and who wrote what. In a real app, those facts come from the database on every request, and the engine trusts them completely.</p>
+        <p className="small-note">Synthetic people, companies and buildings. The same schema and rules as the course app.</p>
+        <div className="reader-links"><a className="text-link" href="/writing/who-says-yes/">Read the note <ArrowUpRightIcon size={18} /></a><a className="text-link" href="/learn/cedar/">Build it yourself: the full course <ArrowUpRightIcon size={18} /></a></div>
+      </> : isLab ? <>
         <p className="reader-intro">A measurement is a clue. A hundred measurements can tell a story.</p>
         <SignalLab key="expanded" expanded />
         <h2>What you’re seeing</h2><p>The dots are synthetic measurements of a changing signal. Noise pushes them above or below the true value. The solid line averages the most recent measurements to make the pattern easier to see.</p>
@@ -26,6 +36,11 @@ export function ArticleContent({ selected }) {
         <p>The useful question is no longer “How do I remove all the noise?” It becomes “How much delay can this interaction tolerate?”</p>
         <p className="small-note">This is a sample of a possible guide. The full product is still an idea in progress.</p>
         <a className="text-link" href="/labs/signal/">Try the experiment <ArrowUpRightIcon size={18} /></a>
+        <h2>Course · Permissions you can prove</h2>
+        <p>Build Caretaker, a small building-maintenance app for property companies, from an empty folder: Express, PostgreSQL and server-rendered pages. When the hand-written permission checks start to hurt, move them to the Cedar policy engine one route at a time, with the same tests passing.</p>
+        <ol className="lesson-steps"><li><strong>Build.</strong> Routes, a real database, sessions and logins, with every command and its real output.</li><li><strong>Feel the pain.</strong> Write the role checks by hand, and watch them multiply as buildings and roles grow.</li><li><strong>Prove it.</strong> Move every decision to Cedar policies, then test every person against every request.</li></ol>
+        <p className="small-note">Available now, free. 50 lessons in 11 modules. Every output in the course comes from a recorded run.</p>
+        <a className="text-link" href="/learn/cedar/">Start the course <ArrowUpRightIcon size={18} /></a>
       </> : article && <>
         <p className="reader-intro">{article.introduction}</p>
         {article.image && <Artwork className="reader-art sketch" src={article.image} alt={article.alt} />}
